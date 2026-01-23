@@ -1,0 +1,21 @@
+.. figure:: logo.png
+
+Calculate and capture gyroscope
+=========================================
+
+.. automodule:: gyroscope
+
+.. autodata:: gyroscope.NB_GET_GYROSCOPE
+.. autodata:: gyroscope.FILE_GYROSCOPE
+
+========================================
+
+.. autoclass:: gyroscope.gyroscope_data
+   :members: coord, coord_time
+
+========================================
+
+.. autoclass:: gyroscope.gyroscope
+   :members: sense, file_gyroscope, get_orientation, calcul_speed_gyroscope
+   :member-order: bysource
+  

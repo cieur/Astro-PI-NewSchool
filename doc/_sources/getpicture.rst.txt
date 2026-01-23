@@ -1,0 +1,23 @@
+.. figure:: logo.png
+
+Capture image
+=========================================
+
+.. automodule:: getpicture
+
+=========================================
+
+.. autoclass:: getpicture.struct_picture
+	:member-order: groupwise
+	:members: name, time, latitude, longitude, keypoints, descriptors
+	:special-members: __init__
+	:private-members: __convert_to_cv, __calculate_features
+
+
+=========================================
+
+.. autoclass:: getpicture.picture_camera
+ 	:members: current_folder, num_last_picture, with_camera, get_info_image, get_DMS, get_next_picture, end_cam
+	:special-members: __init__
+ 	:member-order: groupwise
+

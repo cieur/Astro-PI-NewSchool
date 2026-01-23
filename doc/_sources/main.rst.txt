@@ -1,0 +1,12 @@
+.. figure:: logo.png
+
+Main module for astropi projet
+===============================
+
+.. autodata:: main.TIME
+.. autodata:: main.TIMETOTAL
+.. autodata:: main.StartTime
+.. autodata:: main.estimate_kmps
+
+
+

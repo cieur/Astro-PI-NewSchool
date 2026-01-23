@@ -1,0 +1,29 @@
+.. figure:: logoastro.png 
+
+.. note:: Many thanks to the team BIOTESC "Biotechnology Space Support Center" for this project: `on Astro Pi Challenge`_.
+
+.. _on Astro Pi Challenge: https://www.hslu.ch/en/lucerne-school-of-engineering-architecture/about-us/organization-and-topics/organization/competence-centres-and-research-groups/engineering-and-technology/bioscience-and-medical-engineering/biotesc/astro-pi/
+
+
+*****************
+AstroPi NewSchool 
+*****************
+
+.. toctree::
+   :maxdepth: 3
+   :caption: Table of Contents
+   :numbered:
+   
+   introduction
+   Algorithm
+   4 Method
+   Module
+
+
+Indices and tables
+==================
+
+* :ref:`genindex`
+* :ref:`modindex`
+
+

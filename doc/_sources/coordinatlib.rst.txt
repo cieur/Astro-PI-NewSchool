@@ -1,0 +1,17 @@
+.. figure:: logo.png
+
+Calculate geodesic operation
+=========================================
+
+.. automodule:: coordinatelib
+.. autoclass:: coordinatelib.coordinate_data
+   :members: latitude, longitude, coord_time, Speed_earth
+   :special-members: __init__
+
+=========================================
+
+.. autofunction:: coordinatelib.calcul_speed_coordinate
+.. autofunction:: coordinatelib.__rangeGPS
+.. autofunction:: coordinatelib.__deg2rad
+
+

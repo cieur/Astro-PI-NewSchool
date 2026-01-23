@@ -1,0 +1,23 @@
+.. figure:: logo.png
+
+Astropi main function
+=============================================
+
+.. automodule:: mainFct
+
+**Data:**
+
+.. autodata:: mainFct.CapturePicture
+.. autodata:: mainFct.GyroscopeISS
+.. autodata:: mainFct.MagneticISS
+.. autodata:: mainFct.CalculateImg
+.. autodata:: mainFct.FOLDER_PICTURE
+
+=========================================
+
+**Function:**
+
+.. autofunction:: mainFct.loop_capture_data
+.. autofunction:: mainFct.calcul_result
+.. autofunction:: mainFct.write_result
+

@@ -1,0 +1,22 @@
+.. figure:: logo.png
+
+Calculate and capture magnetic field
+=========================================
+
+.. automodule:: magneto
+
+.. autodata:: magneto.NB_GET_MAGNETOMETRE
+.. autodata:: magneto.FILE_MAGNETO
+
+=========================================
+
+.. autoclass:: magneto.magnetic_data
+   :members: coord, coord_time
+   :member-order: bysource
+
+=========================================
+
+.. autoclass:: magneto.magnetic
+   :members: sense, file_magnetic, get_orientation, calcul_speed_magneto
+   :member-order: bysource
+   

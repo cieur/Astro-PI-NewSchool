@@ -1,0 +1,14 @@
+.. figure:: logo.png
+
+Calculate Speed from image
+=========================================
+
+.. automodule:: imagelib
+
+
+.. autoclass:: imagelib.caculate_img
+   :members: calculate_speed
+   :private-members: __calculate_GSD, __calculate_matches, __found_matches, __find_matching_coordinates, __calculate_mean_range, __calculate_speed_in_kmps
+   :member-order: bysource
+
+  

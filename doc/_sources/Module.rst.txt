@@ -1,0 +1,59 @@
+.. figure:: logo.png
+
+
+Module Structure
+========================================================
+ 
+
+The program is divided into several modules in order to separate the functions (and during development to be able to work in parallel).
+
+.. figure:: organigram_module.png
+
+========================================================
+ 
+.. list-table::
+
+   * - **main.py** 
+     - main module for astropi program
+
+   * - **mathlib.py** 
+     - mathematical library
+   
+   * - **getpicture.py** 
+     - library to capture pictures
+
+   * - **imagelib.py** 
+     - library to analyse pictures
+
+   * - **gyroscope.py** 
+     - library to capture and analyse gyroscope information
+
+   * - **magneto.py** 
+     - library to capture and analyse magnetic field
+
+Main module
+--------------------------------------------------------
+
+.. toctree::
+   :maxdepth: 2
+   
+   ./main.rst
+   ./mainFct.rst
+
+Capteurs module
+--------------------------------------------------------
+.. toctree::
+   :maxdepth: 2
+   
+   ./getpicture.rst
+   ./imagelib.rst
+   ./coordinatlib.rst
+   ./gyroscope.rst
+   ./magneto.rst
+
+Mathematic module
+--------------------------------------------------------
+.. toctree::
+   :maxdepth: 2
+   
+   ./mathlib.rst

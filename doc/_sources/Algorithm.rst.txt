@@ -1,0 +1,22 @@
+.. figure:: logo.png
+
+Algorithm
+========================================================
+
+The algorithm consists of four phases:
+
+1) Program initialization
+2) Data capture for 9 minutes and 30 seconds. This phase is composed of 3 sub-phases
+	* Data capture for the gyroscope
+	* Data capture for the magnetometer
+	* Taking photos, recording their associated coordinates, and calculating the speed of the photos (optimizing computation time)
+
+3) Calculating the speeds
+	* Using the gyroscope data
+	* Using the magnetometer data
+	* Using the photo coordinates
+	* Invalid data is then filtered
+
+4) Writing the result
+
+.. figure:: organigram.png

@@ -1,0 +1,36 @@
+.. figure:: logo.png
+
+Mathematical operation
+===================================
+
+**Data:**
+
+.. autodata:: mathlib.iss_elevation
+.. autodata:: mathlib.iss_t_revolution
+.. autodata:: mathlib.circle_iss
+.. autodata:: mathlib.rayon_iss
+.. autodata:: mathlib.R_EARTH
+.. autodata:: mathlib.UNIVERSAL_GRAVITY
+.. autodata:: mathlib.M_EARTH
+.. autofunction:: mathlib.__init__
+.. autofunction:: mathlib.calulate_ISS_correction
+
+=========================================
+
+**Mean function:**
+
+.. autofunction:: mathlib.mean
+.. autofunction:: mathlib.standard_deviation
+
+=========================================
+
+**Clean Error:**
+
+.. autofunction:: mathlib.delete_error
+
+=========================================
+
+**Sinusoidal Function:**
+
+.. autofunction:: mathlib.RegressionSinus
+.. autofunction:: mathlib.sinusoid

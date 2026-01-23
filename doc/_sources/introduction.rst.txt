@@ -1,0 +1,46 @@
+.. figure:: logoastro.png 
+
+.. note:: Many thanks to the team BIOTESC "Biotechnology Space Support Center" for this project: `on Astro Pi Challenge`_.
+
+.. _on Astro Pi Challenge: https://www.hslu.ch/en/lucerne-school-of-engineering-architecture/about-us/organization-and-topics/organization/competence-centres-and-research-groups/engineering-and-technology/bioscience-and-medical-engineering/biotesc/astro-pi/
+
+
+Introduction
+========================================================
+
+This project was done by 4 students from `NewSchool`_ in middle school, 3rd and 4th grade (ages 13 and 14) with the help of a parent engineer on a space project.
+
+The project uses 4 methods to determine the speed of the ISS:
+  -- By analysing specific points in the photos taken by the camera in order to determine the speed.
+
+  -- By calculating the range travelled using GNSS (GPS) coordinates to deduce the speed.
+
+  -- By measuring the tilt of the gyroscope on the Sense-HAT sensor.
+
+  -- By measuring the variation of the magnetic flux of the sensor on the Sens-HAT.
+
+.. _NewSchool: https://www.newschoolcollege-montessori.com/
+
+
+Author
+========================================================
+
+.. list-table::
+   :widths: 50 100
+   :header-rows: 0
+
+   * - **Author** 
+     - NANCY, ARTHUR, MATHIS, MATTHEW
+
+   * - **Copyright** 
+     - Copyright 2025/2026, NewSchool College
+
+   * - **Version** 
+     - 1.0.1
+
+   * - **Maintainer** 
+     - NewSchool College
+
+   * - **Email** 
+     - astropi.newschool2025@free.fr
+

@@ -1,0 +1,245 @@
+.. figure:: logo.png
+
+Four methods to determine the speed of the ISS
+=======================================================
+
+The project uses 4 methods to determine the speed of the ISS:
+  -- By analysing specific points in the photos taken by the camera in order to determine the speed.
+
+  -- By calculating the range travelled using GNSS (GPS) coordinates to deduce the speed.
+
+  -- By measuring the tilt of the gyroscope on the Sense-HAT sensor.
+
+  -- By measuring the variation of the magnetic flux of the sensor on the Sens-HAT.
+
+..  note:: Corrections including the altitude of the ISS and the Earth's rotation speed are included in the results.
+
+Analyse specific points in the photos
+-------------------------------------
+
+
+Speed calculation is done by analysing a first image taken by the Sense HAT camera (see figure below).
+
+The code is::
+
+  def get_next_picture():
+      cam = Camera()        
+      cam.resolution = (4056,3040)
+      iss = ISS()
+      file_name="NewSchool_"+str(num_last_picture)+".jpg"
+      point = iss.coordinates() #ISS coordinates
+      coordinates = (point.latitude.signed_dms(), point.longitude.signed_dms())
+      cam.still_size = (4056,3040)
+      cam.take_photo(file_name,coordinates) #take the picture
+
+
+.. figure:: Match1.png
+
+Find characteristic points "easily identifiable" (see figure below).
+
+The code is::
+
+  def __calculate_features(image_name, feature_number):
+      image_1_cv=__convert_to_cv(image_name)
+      orb = cv2.ORB.create(nfeatures = feature_number)
+      # find the keypoints with ORB
+      keypoints_1 = orb.detect(image_1_cv, None)
+
+      # compute the descriptors with ORB
+      keypoints_1, descriptors_1 = orb.compute(image_1_cv, keypoints_1)
+      return keypoints_1, descriptors_1
+
+.. figure:: Match2.png
+
+Do the same thing with another photo taken at a known time interval.
+
+Compare the characteristic points to determine the distances between them (see figure below).
+
+The distance is calculated by distance = hypotenuse (between the delta of a point in photo 1 with photo 2) 
+
+The code is::
+
+    def __calculate_matches(descriptors_1, descriptors_2):
+        brute_force = cv2.BFMatcher(cv2.NORM_HAMMING, crossCheck=True)
+        matches = brute_force.match(descriptors_1, descriptors_2)
+        matches = sorted(matches, key=lambda x: x.distance)
+        return matches
+
+    def __found_matches(image_1,image_2):
+        keypoints_1= image_1.keypoints
+        keypoints_2= image_2.keypoints
+        descriptors_1= image_1.descriptors
+        descriptors_2 = image_2.descriptors
+        matches = __calculate_matches(descriptors_1, descriptors_2) # Match descriptors
+        return keypoints_1, keypoints_2, matches
+
+    def __find_matching_coordinates(keypoints_1, keypoints_2, matches):
+        coordinates_1 = []
+        coordinates_2 = []
+        for match in matches:
+            image_1_idx = match.queryIdx
+            image_2_idx = match.trainIdx
+            (x1,y1) = keypoints_1[image_1_idx].pt
+            (x2,y2) = keypoints_2[image_2_idx].pt
+            coordinates_1.append((x1,y1))
+            coordinates_2.append((x2,y2))
+        return coordinates_1, coordinates_2
+
+    def __calculate_mean_range(coordinates_1, coordinates_2):
+        all_range=[]
+        for coordinate in merged_coordinates:
+            x_difference = coordinate[0][0] - coordinate[1][0]
+            y_difference = coordinate[0][1] - coordinate[1][1]
+            if abs(x_difference) > 0.00001 and abs(y_difference)>0.00001: #check for remove unavailability data
+               distance = math.hypot(x_difference, y_difference)
+               all_range.append(distance)
+        return mathlib.mean(all_range)
+
+.. figure:: Match3.png
+
+The speed is calculate by range multiplied by Ground Sampling Distance and devised by the delta time between photo1 and photo2
+
+The code is::
+
+    def __calculate_speed_in_kmps(mean_range, GSD, time_delta):
+        range = mean_range * GSD / 100000.0
+        current_speed = range / abs(time_delta)
+        return current_speed
+		
+..  note:: A correction is made to the GSD based on the altitude of the ISS.
+
+The code used is::
+
+    def calculate_speed(image_1,image_2):
+      time_delta=abs(image_2.time-image_1.time)
+      keypoints_1, keypoints_2, matches=__found_matches(image_1,image_2)
+      coordinates_1, coordinates_2 = __find_matching_coordinates(keypoints_1, keypoints_2, matches)
+      mean_range = __calculate_mean_range(coordinates_1, coordinates_2)
+      current_speed = __calculate_speed_in_kmps(mean_range, Ground_Sampling_Distance , time_delta) + iss_speed_correction_earth_rotation
+      return current_speed
+
+..  note:: A correction for the Earth's rotation speed as seen from the ISS (including latitude) is applied to the measured speed.
+
+
+Calculate the range travelled using GNNS (GPS) coordinates.
+-------------------------------------------------------------
+
+To calculate the distance between two points on a sphere, Thaddeus Vincenty's formula is used.
+The speed is calculated by dividing the distance between the two points by the measurement time.
+
+The code used is::
+
+  def __rangeGPS(latA, longA, latB, longB):
+      dlon = longB - longA
+      dlat = latB - latA
+      a = (sin(dlat/2))**2 + cos(latA) * cos(latB) * (sin(dlon/2))**2
+      c = 2 * atan2(sqrt(a), sqrt(1-a))
+      range = mathlib.rayon_iss * c    
+      return range
+
+  def calcul_speed_coordinate(point1,point2):
+      range =__distanceGPS(__deg2rad(point1.latitude),__deg2rad(point1.longitude),
+                              __deg2rad(point2.latitude),__deg2rad(point2.longitude))
+      current_speed = range / abs(point1.coord_time-point2.coord_time)
+      current_speed =(current_speed/1000) + iss_speed_correction_earth_rotation  # converti en km
+      return current_speed
+
+..  note:: A correction for the Earth's rotation speed as seen from the ISS (including latitude) is applied to the measured speed.
+
+
+Principle of analysis of the Gyroscope or Magnetometer
+------------------------------------------------------
+
+During a complete orbit of the ISS, the measurement of the change in angle (or magnetic flux) represents a sinusoid (see figure below).
+
+.. figure:: SinusoidOrbit.png
+
+The problem is that an orbit lasts approximately 90 minutes. Since the experiment only lasts 10 minutes, we only have a portion of the sinusoid (see figure below).
+
+The code used is::
+
+    def get_orientation():
+      sense = SenseHat()
+      pitch=0
+      roll=0
+      yaw=0
+      for i in range(NB_GET_GYROSCOPE): #5 capture for remove insertitude
+          orientation_rad = sense.get_orientation_radians()
+          pitch+=orientation_rad["pitch"]
+          roll+=orientation_rad["roll"]
+          yaw+=orientation_rad["yaw"]
+      vals="p: {}, r: {}, y: {}\n".format(pitch/NB_GET_GYROSCOPE,roll/NB_GET_GYROSCOPE,yaw/NB_GET_GYROSCOPE)
+      file_gyroscope = open(FILE_GYROSCOPE, 'at',encoding="utf-8")
+      file_gyroscope.write(str(vals))
+      file_gyroscope.close()
+      line=vals
+      split_line=line.split(",")
+      coord=[0.,0.,0.]
+      coord[0]=float(split_line[0].split(" ")[1])
+      coord[1]=float(split_line[1].split(" ")[2])
+      coord[2]=float(split_line[2].split(" ")[2])
+      return coord
+
+.. figure:: SinusoidMesure.png
+
+To find the complete sinusoid, we use the sinusoidal regression function.
+
+This is what it looks like (see figure below).
+
+The code used is::
+
+  def sinusoid(x0,A,omega,phase,offset):
+    return A*np.sin(omega*x0+phase) + offset
+
+  def RegressionSinus(list_coordinate):
+    delta_time=(list_coordinate[len(list_coordinate)-1].coord_time-list_coordinate[0].coord_time)/len(list_coordinate)
+
+    t0=list_coordinate[0].coord_time
+    x = np.array([p.coord_time-t0 for p in list_coordinate])
+    yx = np.array([p.coord[0] for p in list_coordinate])
+    yy = np.array([p.coord[1] for p in list_coordinate])
+    yz = np.array([p.coord[2] for p in list_coordinate])
+
+
+    UNIVERSAL_GRAVITY=6.67408e-11 # Gravity 
+    M_EARTH=5.9722e+24 # Earth masse (g)
+
+    t_revolution=2*np.pi*math.sqrt(rayon_iss*rayon_iss*rayon_iss/(M_EARTH*UNIVERSAL_GRAVITY))
+   
+    popt, pcov = curve_fit(sinusoid, x, yx, p0=[1.,t_revolution/(np.pi*90),0,1.34])
+    frequencex=1/(180*np.pi*delta_time*popt[1])*10
+
+    popt, pcov = curve_fit(sinusoid, x, yy, p0=[1.,t_revolution/(np.pi*90),0,1.34])
+    frequencey=1/(180*np.pi*delta_time*popt[1])*10
+
+    popt, pcov = curve_fit(sinusoid, x, yz, p0=[1.,t_revolution/(np.pi*90),0,1.34])
+    frequencez=1/(180*np.pi*delta_time*popt[1])*10
+
+    return frequencex, frequencey, frequencez
+
+.. figure:: RegressionSinusMix.png
+
+..  note:: A correction is made to found the sinusoid based on the altitude of the ISS.
+
+Corrections of altitude and longitude
+------------------------------------------------------
+
+Speed ​​corrections must be applied based on the altitude and latitude of the ISS.
+
+To do this, the ISS's elevation (distance from the Earth's surface) is determined.
+The circumference of the circle traveled by the ISS is then deduced, along with its orbital period.
+The Earth's rotational speed is also determined based on the ISS's latitude.
+
+.. figure:: Earth_correction.png
+
+The code used is::
+
+	def calulate_ISS_correction(iss):
+		point= iss.coordinates() #ISS coordinates
+		iss_elevation = point.elevation.km * 1000 #ISS elevation
+		rayon_iss=iss_elevation + R_EARTH
+		circle_iss = rayon_iss * 2 * math.pi #km #default circle for ISS
+		iss_t_revolution=2*np.pi*math.sqrt(rayon_iss*rayon_iss*rayon_iss/(M_EARTH*UNIVERSAL_GRAVITY)) # Time to ISS revolution
+		iss_speed_correction_earth_rotation=M_EARTH_SPEED * (rayon_iss/R_EARTH)*cos(point.latitude.degrees / (180.0*pi))
+		
+		return iss_elevation, iss_t_revolution, circle_iss, rayon_iss,iss_speed_correction_earth_rotation
