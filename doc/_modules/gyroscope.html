@@ -1,0 +1,284 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>gyroscope &mdash; Astropi 1.0.1 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=e59714d7" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=292eb321"></script>
+      <script src="../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            Astropi
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Table of Contents</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introduction.html#author">2. Author</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Algorithm.html">3. Algorithm</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../4%20Method.html">4. Four methods to determine the speed of the ISS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Module.html">5. Module Structure</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Astropi</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Module code</a></li>
+      <li class="breadcrumb-item active">gyroscope</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for gyroscope</h1><div class="highlight"><pre>
+<span></span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">This library capture and analyse gyroscope orientation to calculate the speed of ISS</span>
+
+<span class="sd">It include:</span>
+
+<span class="sd">class gyroscope_data</span>
+<span class="sd">    it is a structure to save data:</span>
+<span class="sd">        - coord: it is the x,y,z value of magnetic field</span>
+<span class="sd">    </span>
+<span class="sd">        - coord_time: it is the time to the data capture</span>
+<span class="sd">    </span>
+<span class="sd">    </span>
+<span class="sd">class gyroscope</span>
+<span class="sd">    This library capture and analyse gyroscope orientation to calculate the speed of ISS</span>
+<span class="sd">    it read value on sense_hat captor and write value on &quot;FILE_GYROSCOPE&quot; or read value from the file for debug (without sense hat):  </span>
+<span class="sd">    </span>
+<span class="sd">    - get_orientation: to capture the gyroscope axe</span>
+<span class="sd">    </span>
+<span class="sd">    - calcul_speed_gyroscope: to calculate the speed on list of vector captured on a sphere</span>
+<span class="sd">    </span>
+
+<span class="sd">&quot;&quot;&quot;</span>
+
+<span class="c1"># -*- coding: utf-8 -*-</span>
+<span class="n">__author__</span> <span class="o">=</span> <span class="s2">&quot;NANCY, ARTHUR, MATHIS, MATTHEW&quot;</span>
+<span class="n">__copyright__</span> <span class="o">=</span> <span class="s2">&quot;Copyright 2025/2026, NewSchool College&quot;</span>
+<span class="n">__credits__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;NANCY&quot;</span><span class="p">,</span> <span class="s2">&quot;ARTHUR&quot;</span><span class="p">,</span> <span class="s2">&quot;MATHIS&quot;</span><span class="p">,</span> <span class="s2">&quot;MATTHEW&quot;</span><span class="p">]</span>
+<span class="n">__license__</span> <span class="o">=</span> <span class="s2">&quot;GPL&quot;</span>
+<span class="n">__version__</span> <span class="o">=</span> <span class="s2">&quot;1.0.1&quot;</span>
+<span class="n">__maintainer__</span> <span class="o">=</span> <span class="s2">&quot;NewSchool College&quot;</span>
+<span class="n">__email__</span> <span class="o">=</span> <span class="s2">&quot;astropi.newschool2025@free.fr&quot;</span>
+<span class="n">__status__</span> <span class="o">=</span> <span class="s2">&quot;Development&quot;</span> <span class="c1">#&quot;Production&quot;</span>
+
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">logzero</span><span class="w"> </span><span class="kn">import</span> <span class="n">logger</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">mathlib</span>
+
+<span class="c1">#: number of continuous data reading to reduce mean error on a capture</span>
+<span class="n">NB_GET_GYROSCOPE</span><span class="o">=</span><span class="mi">1</span>
+
+<span class="n">base_folder</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span>
+<span class="c1">#: name of the file for read/write gyroscope data</span>
+<span class="n">FILE_GYROSCOPE</span><span class="o">=</span><span class="n">base_folder</span> <span class="o">/</span> <span class="s2">&quot;gyroscope.txt&quot;</span> 
+
+<div class="viewcode-block" id="gyroscope_data">
+<a class="viewcode-back" href="../gyroscope.html#gyroscope.gyroscope_data">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">gyroscope_data</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    It is a structure to save data:</span>
+<span class="sd">        - coord: It is the x,y,z value of gyroscope vector</span>
+<span class="sd">        </span>
+<span class="sd">        - coord_time: Time when the data was captured.</span>
+
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">coord</span><span class="o">=</span><span class="p">[</span><span class="mf">0.</span><span class="p">,</span><span class="mf">0.</span><span class="p">,</span><span class="mf">0.</span><span class="p">]</span>
+    <span class="n">coord_time</span><span class="p">:</span><span class="nb">float</span>
+    
+    <span class="c1"># inistalisation of an element</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">coord</span><span class="p">,</span><span class="n">coord_time</span><span class="p">):</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;gyroscope_data(</span><span class="si">{</span><span class="n">coord</span><span class="si">}</span><span class="s2">,</span><span class="si">{</span><span class="n">coord_time</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">coord</span><span class="o">=</span><span class="n">coord</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">coord_time</span><span class="o">=</span><span class="n">coord_time</span></div>
+
+
+<div class="viewcode-block" id="gyroscope">
+<a class="viewcode-back" href="../gyroscope.html#gyroscope.gyroscope">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">gyroscope</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    It is class to manipulate gyroscope vector.</span>
+<span class="sd">        the gyroscope vector are read from senshat captor or reading on file (for simulation).</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+
+    <span class="c1"># initialisation of the class</span>
+    <span class="c1">#: object class sense_hat. Null if sensHAT not found in this case use local file data</span>
+    <span class="n">sense</span><span class="o">=</span><span class="kc">None</span>
+    <span class="c1">#: file for save/read date from gyroscope    </span>
+    <span class="n">file_gyroscope</span><span class="o">=</span><span class="kc">None</span> 
+    <span class="k">try</span><span class="p">:</span> <span class="c1"># try to use sense_hat</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">sense_hat</span><span class="w"> </span><span class="kn">import</span> <span class="n">SenseHat</span>
+        <span class="n">sense</span> <span class="o">=</span> <span class="n">SenseHat</span><span class="p">()</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">&quot;With Gyroscope&quot;</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span> 
+        <span class="c1">#initialisation withOut Gyroscope</span>
+        <span class="n">sense</span><span class="o">=</span><span class="kc">None</span>
+        <span class="n">file_gyroscope</span> <span class="o">=</span> <span class="nb">open</span><span class="p">(</span><span class="n">FILE_GYROSCOPE</span><span class="p">,</span> <span class="s1">&#39;rt&#39;</span><span class="p">,</span><span class="n">encoding</span><span class="o">=</span><span class="s2">&quot;utf-8&quot;</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">&quot;WithOut Gyroscope&quot;</span><span class="p">)</span>
+    <span class="k">except</span><span class="p">:</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">&quot;Impossible to declare gyroscope&quot;</span><span class="p">)</span>
+        
+<div class="viewcode-block" id="gyroscope.get_orientation">
+<a class="viewcode-back" href="../gyroscope.html#gyroscope.gyroscope.get_orientation">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_orientation</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+
+<span class="sd">        :Description: Get the orientation to gyroscope on SensHAT</span>
+<span class="sd">        </span>
+<span class="sd">        :param: None</span>
+
+<span class="sd">        :Returns: coord(x,y,z): value x,y,z of gyroscope vector</span>
+
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;get_orientation()&quot;</span><span class="p">)</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">sense</span><span class="p">:</span>
+                <span class="c1">#using sens hat</span>
+                <span class="n">pitch</span><span class="o">=</span><span class="mi">0</span>
+                <span class="n">roll</span><span class="o">=</span><span class="mi">0</span>
+                <span class="n">yaw</span><span class="o">=</span><span class="mi">0</span>
+                <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">NB_GET_GYROSCOPE</span><span class="p">):</span> <span class="c1">#5 capture for remove incertitude</span>
+                    <span class="n">orientation_rad</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">sense</span><span class="o">.</span><span class="n">get_orientation_radians</span><span class="p">()</span>
+                    <span class="n">pitch</span><span class="o">+=</span><span class="n">orientation_rad</span><span class="p">[</span><span class="s2">&quot;pitch&quot;</span><span class="p">]</span>
+                    <span class="n">roll</span><span class="o">+=</span><span class="n">orientation_rad</span><span class="p">[</span><span class="s2">&quot;roll&quot;</span><span class="p">]</span>
+                    <span class="n">yaw</span><span class="o">+=</span><span class="n">orientation_rad</span><span class="p">[</span><span class="s2">&quot;yaw&quot;</span><span class="p">]</span>
+                <span class="c1">#vals=&quot;p: {pitch}, r: {roll}, y: {yaw}\n&quot;.format(**orientation_rad)</span>
+                <span class="n">vals</span><span class="o">=</span><span class="s2">&quot;p: </span><span class="si">{}</span><span class="s2">, r: </span><span class="si">{}</span><span class="s2">, y: </span><span class="si">{}</span><span class="se">\n</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">pitch</span><span class="o">/</span><span class="n">NB_GET_GYROSCOPE</span><span class="p">,</span><span class="n">roll</span><span class="o">/</span><span class="n">NB_GET_GYROSCOPE</span><span class="p">,</span><span class="n">yaw</span><span class="o">/</span><span class="n">NB_GET_GYROSCOPE</span><span class="p">)</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">file_gyroscope</span> <span class="o">=</span> <span class="nb">open</span><span class="p">(</span><span class="n">FILE_GYROSCOPE</span><span class="p">,</span> <span class="s1">&#39;at&#39;</span><span class="p">,</span><span class="n">encoding</span><span class="o">=</span><span class="s2">&quot;utf-8&quot;</span><span class="p">)</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">file_gyroscope</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">vals</span><span class="p">))</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">file_gyroscope</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+                <span class="n">line</span><span class="o">=</span><span class="n">vals</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="c1">#using file for simulation</span>
+                <span class="n">line</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">file_gyroscope</span><span class="o">.</span><span class="n">readline</span><span class="p">()</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="n">line</span><span class="p">:</span>
+                    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Exit get_orientation ==&gt; [0,0,0]&quot;</span><span class="p">)</span>
+                    <span class="k">return</span> <span class="p">[</span><span class="mf">0.</span><span class="p">,</span><span class="mf">0.</span><span class="p">,</span><span class="mf">0.</span><span class="p">]</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;line=</span><span class="si">{</span><span class="n">line</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="n">split_line</span><span class="o">=</span><span class="n">line</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">&quot;,&quot;</span><span class="p">)</span>
+            <span class="n">coord</span><span class="o">=</span><span class="p">[</span><span class="mf">0.</span><span class="p">,</span><span class="mf">0.</span><span class="p">,</span><span class="mf">0.</span><span class="p">]</span>
+            <span class="n">coord</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">split_line</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">&quot; &quot;</span><span class="p">)[</span><span class="mi">1</span><span class="p">])</span>
+            <span class="n">coord</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">split_line</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">&quot; &quot;</span><span class="p">)[</span><span class="mi">2</span><span class="p">])</span>
+            <span class="n">coord</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">split_line</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">&quot; &quot;</span><span class="p">)[</span><span class="mi">2</span><span class="p">])</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Exit get_orientation ==&gt; </span><span class="si">{</span><span class="n">coord</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="k">except</span><span class="p">:</span>
+            <span class="n">coord</span><span class="o">=</span><span class="p">[</span><span class="mf">0.</span><span class="p">,</span><span class="mf">0.</span><span class="p">,</span><span class="mf">0.</span><span class="p">]</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">&quot;Error in TRY on get_orientation&quot;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">coord</span></div>
+
+
+<div class="viewcode-block" id="gyroscope.calcul_speed_gyroscope">
+<a class="viewcode-back" href="../gyroscope.html#gyroscope.gyroscope.calcul_speed_gyroscope">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">calcul_speed_gyroscope</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">list_coordinate_gyroscope</span><span class="p">,</span><span class="n">TIME</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        :Description: calculate the speed of ISS by try to found a sinus regression of the list of vector.</span>
+<span class="sd">        </span>
+<span class="sd">        :param [gyroscope_data] list_coordinate_gyroscope: list of point x,y,z and time of gyroscope vector captured</span>
+<span class="sd">        :param float TIME: Time (s) between 2 points</span>
+
+<span class="sd">        :Returns: speed(float): Speed of ISS</span>
+<span class="sd">            </span>
+<span class="sd">        &quot;&quot;&quot;</span>        
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;calcul_speed_gyroscope()&quot;</span><span class="p">)</span>
+            <span class="n">frequencex</span><span class="p">,</span> <span class="n">frequencey</span><span class="p">,</span> <span class="n">frequencez</span><span class="o">=</span><span class="n">mathlib</span><span class="o">.</span><span class="n">RegressionSinus</span><span class="p">(</span><span class="n">list_coordinate_gyroscope</span><span class="p">,</span><span class="n">TIME</span><span class="p">)</span>
+            
+            <span class="c1">#calculate speed of each axes</span>
+            <span class="n">speed_axe_x</span><span class="o">=</span><span class="n">mathlib</span><span class="o">.</span><span class="n">circle_iss</span><span class="o">*</span><span class="n">frequencex</span><span class="o">/</span><span class="mi">1000</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Speed Gyro axe x: </span><span class="si">{</span><span class="n">speed_axe_x</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="n">speed_axe_y</span><span class="o">=</span><span class="n">mathlib</span><span class="o">.</span><span class="n">circle_iss</span><span class="o">*</span><span class="n">frequencey</span><span class="o">/</span><span class="mi">1000</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Speed Gyro axe y: </span><span class="si">{</span><span class="n">speed_axe_y</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="n">speed_axe_z</span><span class="o">=</span><span class="n">mathlib</span><span class="o">.</span><span class="n">circle_iss</span><span class="o">*</span><span class="n">frequencez</span><span class="o">/</span><span class="mi">1000</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Speed Gyro axe z: </span><span class="si">{</span><span class="n">speed_axe_z</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+            
+            <span class="c1">#remove value out of range</span>
+            <span class="n">tempSpeed</span><span class="o">=</span><span class="p">[]</span>
+            <span class="k">if</span> <span class="n">speed_axe_x</span><span class="o">&gt;</span><span class="mi">4</span> <span class="ow">and</span> <span class="n">speed_axe_x</span><span class="o">&lt;</span><span class="mi">10</span><span class="p">:</span> <span class="n">tempSpeed</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">speed_axe_x</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">speed_axe_y</span><span class="o">&gt;</span><span class="mi">4</span> <span class="ow">and</span> <span class="n">speed_axe_y</span><span class="o">&lt;</span><span class="mi">10</span><span class="p">:</span> <span class="n">tempSpeed</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">speed_axe_y</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">speed_axe_z</span><span class="o">&gt;</span><span class="mi">4</span> <span class="ow">and</span> <span class="n">speed_axe_z</span><span class="o">&lt;</span><span class="mi">10</span><span class="p">:</span> <span class="n">tempSpeed</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">speed_axe_z</span><span class="p">)</span>
+            <span class="n">speed</span><span class="o">=</span><span class="n">mathlib</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">tempSpeed</span><span class="p">)</span>
+        <span class="k">except</span><span class="p">:</span>
+            <span class="n">speed</span><span class="o">=</span><span class="mi">0</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">&quot;Error in TRY on calcul_speed_gyroscope&quot;</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Exit calcul_speed_gyroscope ==&gt; </span><span class="si">{</span><span class="n">speed</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">speed</span></div>
+</div>
+
+            
+
+        
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Copyright 2025/2026, NewSchool College.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

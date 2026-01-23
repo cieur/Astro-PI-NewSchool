@@ -1,0 +1,349 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>5.2.1. Capture image &mdash; Astropi 1.0.1 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=e59714d7" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=292eb321"></script>
+      <script src="_static/doctools.js?v=9bcbadda"></script>
+      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="5.2.2. Calculate Speed from image" href="imagelib.html" />
+    <link rel="prev" title="5.1.2. Astropi main function" href="mainFct.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            Astropi
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Table of Contents</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="introduction.html#author">2. Author</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Algorithm.html">3. Algorithm</a></li>
+<li class="toctree-l1"><a class="reference internal" href="4%20Method.html">4. Four methods to determine the speed of the ISS</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="Module.html">5. Module Structure</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="Module.html#main-module">5.1. Main module</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="Module.html#capteurs-module">5.2. Capteurs module</a><ul class="current">
+<li class="toctree-l3 current"><a class="current reference internal" href="#">5.2.1. Capture image</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#getpicture.struct_picture"><code class="docutils literal notranslate"><span class="pre">struct_picture</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#getpicture.picture_camera"><code class="docutils literal notranslate"><span class="pre">picture_camera</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="imagelib.html">5.2.2. Calculate Speed from image</a></li>
+<li class="toctree-l3"><a class="reference internal" href="coordinatlib.html">5.2.3. Calculate geodesic operation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gyroscope.html">5.2.4. Calculate and capture gyroscope</a></li>
+<li class="toctree-l3"><a class="reference internal" href="magneto.html">5.2.5. Calculate and capture magnetic field</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="Module.html#mathematic-module">5.3. Mathematic module</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">Astropi</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="Module.html"><span class="section-number">5. </span>Module Structure</a></li>
+      <li class="breadcrumb-item active"><span class="section-number">5.2.1. </span>Capture image</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/getpicture.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <figure class="align-default">
+<img alt="_images/logo.png" src="_images/logo.png" />
+</figure>
+<section id="module-getpicture">
+<span id="capture-image"></span><h1><span class="section-number">5.2.1. </span>Capture image<a class="headerlink" href="#module-getpicture" title="Link to this heading"></a></h1>
+<p>Library to capture a picture from camera.
+If camera exist, it is used else the picture is read from the disc</p>
+<dl class="simple">
+<dt><strong>It include 2 class:</strong></dt><dd><ul class="simple">
+<li><p>class struct_picture to save image data</p></li>
+<li><p>class picture_camera to get image from camera if exist or read from file (for simulation)</p></li>
+</ul>
+</dd>
+</dl>
+<hr class="docutils" />
+<dl class="py class">
+<dt class="sig sig-object py" id="getpicture.struct_picture">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">getpicture.</span></span><span class="sig-name descname"><span class="pre">struct_picture</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pict_time</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">latitude</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">longitude</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/getpicture.html#struct_picture"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#getpicture.struct_picture" title="Link to this definition"></a></dt>
+<dd><dl class="simple">
+<dt>It is a class to save image data </dt><dd><ul class="simple">
+<li><p>name:str</p></li>
+<li><p>time:float</p></li>
+<li><p>latitude:str</p></li>
+<li><p>longitude:str</p></li>
+<li><p>keypoints=[]</p></li>
+<li><p>descriptors=[]</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="getpicture.struct_picture.__calculate_features">
+<span class="sig-name descname"><span class="pre">__calculate_features</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">image_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">feature_number</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#getpicture.struct_picture.__calculate_features" title="Link to this definition"></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Description<span class="colon">:</span></dt>
+<dd class="field-odd"><p>(internal) calculate features for 2 pictures</p>
+</dd>
+<dt class="field-even">Parameters<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>image_name</strong> (<em>str</em>) – name of the image file in jpg format to be analyse</p></li>
+<li><p><strong>feature_number</strong> (<em>int</em>) – numbre of points to be identified</p></li>
+</ul>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p>keypoints_1([]):
+characteristic points (used for image comparison)</p></li>
+<li><p>descriptors_1([]):
+characteristic descriptors (used for image comparison)</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="getpicture.struct_picture.__convert_to_cv">
+<span class="sig-name descname"><span class="pre">__convert_to_cv</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">image_1</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#getpicture.struct_picture.__convert_to_cv" title="Link to this definition"></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Description<span class="colon">:</span></dt>
+<dd class="field-odd"><p>(internal) read a file in the disc
+transform to gray
+and convert it in CV format</p>
+</dd>
+<dt class="field-even">Parameters<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>image_1</strong> (<em>str</em>) – name of the image file in jpg format to be convert</p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>image_1_cv(CV): image in CV format</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="getpicture.struct_picture.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pict_time</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">latitude</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">longitude</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/getpicture.html#struct_picture.__init__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#getpicture.struct_picture.__init__" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="getpicture.struct_picture.descriptors">
+<span class="sig-name descname"><span class="pre">descriptors</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">[]</span></em><a class="headerlink" href="#getpicture.struct_picture.descriptors" title="Link to this definition"></a></dt>
+<dd><p>Characteristic descriptors (used for image comparison)</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="getpicture.struct_picture.keypoints">
+<span class="sig-name descname"><span class="pre">keypoints</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">[]</span></em><a class="headerlink" href="#getpicture.struct_picture.keypoints" title="Link to this definition"></a></dt>
+<dd><p>Characteristic points (used for image comparison)</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="getpicture.struct_picture.latitude">
+<span class="sig-name descname"><span class="pre">latitude</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></em><a class="headerlink" href="#getpicture.struct_picture.latitude" title="Link to this definition"></a></dt>
+<dd><p>Latitude of the picture</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="getpicture.struct_picture.longitude">
+<span class="sig-name descname"><span class="pre">longitude</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></em><a class="headerlink" href="#getpicture.struct_picture.longitude" title="Link to this definition"></a></dt>
+<dd><p>Longitude of the picture</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="getpicture.struct_picture.name">
+<span class="sig-name descname"><span class="pre">name</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></em><a class="headerlink" href="#getpicture.struct_picture.name" title="Link to this definition"></a></dt>
+<dd><p>Name of image file in disc</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="getpicture.struct_picture.time">
+<span class="sig-name descname"><span class="pre">time</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><a class="headerlink" href="#getpicture.struct_picture.time" title="Link to this definition"></a></dt>
+<dd><p>Time of the picture</p>
+</dd></dl>
+
+</dd></dl>
+
+<hr class="docutils" />
+<dl class="py class">
+<dt class="sig sig-object py" id="getpicture.picture_camera">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">getpicture.</span></span><span class="sig-name descname"><span class="pre">picture_camera</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">folder</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/getpicture.html#picture_camera"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#getpicture.picture_camera" title="Link to this definition"></a></dt>
+<dd><p>It is a class to get image from camera.
+If camera exist, it is used else the picture is read from the disc (for simulation)</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="getpicture.picture_camera.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">folder</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/getpicture.html#picture_camera.__init__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#getpicture.picture_camera.__init__" title="Link to this definition"></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Description<span class="colon">:</span></dt>
+<dd class="field-odd"><p>constructor</p>
+</dd>
+<dt class="field-even">Parameters<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>folder</strong> (<em>str</em>) – folder to save or read file picture</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="getpicture.picture_camera.end_cam">
+<span class="sig-name descname"><span class="pre">end_cam</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/getpicture.html#picture_camera.end_cam"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#getpicture.picture_camera.end_cam" title="Link to this definition"></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Description<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Close camera</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="getpicture.picture_camera.get_DMS">
+<span class="sig-name descname"><span class="pre">get_DMS</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ref</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coord</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/getpicture.html#picture_camera.get_DMS"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#getpicture.picture_camera.get_DMS" title="Link to this definition"></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Description<span class="colon">:</span></dt>
+<dd class="field-odd"><p>convert coordinate in degree minute second</p>
+</dd>
+<dt class="field-even">Parameters<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>ref</strong> (<em>str</em>) – reference (S/N; E/W)</p></li>
+<li><p><strong>coordinate</strong> (<em>str</em>) – coordinate</p></li>
+</ul>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>coordinate(str): in degree minute second</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="getpicture.picture_camera.get_info_image">
+<span class="sig-name descname"><span class="pre">get_info_image</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">filename</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/getpicture.html#picture_camera.get_info_image"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#getpicture.picture_camera.get_info_image" title="Link to this definition"></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Description<span class="colon">:</span></dt>
+<dd class="field-odd"><p>retrieve the informations on a picture</p>
+</dd>
+<dt class="field-even">Parameters<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>filename</strong> (<em>str</em>) – name of the file to be read on the disc</p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p>time(str):
+time of the image</p></li>
+<li><p>latitude(str):
+latitude of the image</p></li>
+<li><p>longitude(str):
+longitude of the image</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="getpicture.picture_camera.get_next_picture">
+<span class="sig-name descname"><span class="pre">get_next_picture</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/getpicture.html#picture_camera.get_next_picture"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#getpicture.picture_camera.get_next_picture" title="Link to this definition"></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Description<span class="colon">:</span></dt>
+<dd class="field-odd"><p>take a picture or get the next picture in folder depending if camera exist</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>image_data(struct_picture): picture captured or read on disc</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="getpicture.picture_camera.current_folder">
+<span class="sig-name descname"><span class="pre">current_folder</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">''</span></em><a class="headerlink" href="#getpicture.picture_camera.current_folder" title="Link to this definition"></a></dt>
+<dd><p>folder to save or read picture file</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="getpicture.picture_camera.num_last_picture">
+<span class="sig-name descname"><span class="pre">num_last_picture</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></em><a class="headerlink" href="#getpicture.picture_camera.num_last_picture" title="Link to this definition"></a></dt>
+<dd><p>numero of last picture used</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="getpicture.picture_camera.with_camera">
+<span class="sig-name descname"><span class="pre">with_camera</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></em><a class="headerlink" href="#getpicture.picture_camera.with_camera" title="Link to this definition"></a></dt>
+<dd><ul class="simple">
+<li><p>True if a camera is found</p></li>
+<li><p>False for read picture from disc (for simulation)</p></li>
+</ul>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="mainFct.html" class="btn btn-neutral float-left" title="5.1.2. Astropi main function" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="imagelib.html" class="btn btn-neutral float-right" title="5.2.2. Calculate Speed from image" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Copyright 2025/2026, NewSchool College.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

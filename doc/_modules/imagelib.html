@@ -1,0 +1,372 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>imagelib &mdash; Astropi 1.0.1 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=e59714d7" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=292eb321"></script>
+      <script src="../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            Astropi
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Table of Contents</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introduction.html#author">2. Author</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Algorithm.html">3. Algorithm</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../4%20Method.html">4. Four methods to determine the speed of the ISS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Module.html">5. Module Structure</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Astropi</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Module code</a></li>
+      <li class="breadcrumb-item active">imagelib</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for imagelib</h1><div class="highlight"><pre>
+<span></span><span class="sd">&quot;&quot;&quot;</span>
+
+<span class="sd">library to analyse pictures for calculate speed</span>
+
+<span class="sd">**It include  class:**</span>
+<span class="sd">    * class caculate_img to calculate speed</span>
+
+<span class="sd">&quot;&quot;&quot;</span>
+
+<span class="c1"># -*- coding: utf-8 -*-</span>
+<span class="n">__author__</span> <span class="o">=</span> <span class="s2">&quot;NANCY, ARTHUR, MATHIS, MATTHEW&quot;</span>
+<span class="n">__copyright__</span> <span class="o">=</span> <span class="s2">&quot;Copyright 2025/2026, NewSchool College&quot;</span>
+<span class="n">__credits__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;NANCY&quot;</span><span class="p">,</span> <span class="s2">&quot;ARTHUR&quot;</span><span class="p">,</span> <span class="s2">&quot;MATHIS&quot;</span><span class="p">,</span> <span class="s2">&quot;MATTHEW&quot;</span><span class="p">]</span>
+<span class="n">__license__</span> <span class="o">=</span> <span class="s2">&quot;GPL&quot;</span>
+<span class="n">__version__</span> <span class="o">=</span> <span class="s2">&quot;1.0.1&quot;</span>
+<span class="n">__maintainer__</span> <span class="o">=</span> <span class="s2">&quot;NewSchool College&quot;</span>
+<span class="n">__email__</span> <span class="o">=</span> <span class="s2">&quot;astropi.newschool2025@free.fr&quot;</span>
+<span class="n">__status__</span> <span class="o">=</span> <span class="s2">&quot;Development&quot;</span> <span class="c1">#&quot;Production&quot;</span>
+
+
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">logzero</span><span class="w"> </span><span class="kn">import</span> <span class="n">logger</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">cv2</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">mathlib</span>
+
+<div class="viewcode-block" id="caculate_img">
+<a class="viewcode-back" href="../imagelib.html#imagelib.caculate_img">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">caculate_img</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    it is a class to to calculate image speed</span>
+<span class="sd">        * Ground_Sampling_Distance:float</span>
+
+
+<span class="sd">    &quot;&quot;&quot;</span>
+    
+    <span class="n">Ground_Sampling_Distance</span><span class="o">=</span><span class="mf">12648.0</span>
+    
+    <span class="k">def</span><span class="w"> </span><span class="nf">__calculate_GSD</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        :Description: (internal) calculate Ground Sampling Distance using ISS elevation</span>
+<span class="sd">        </span>
+<span class="sd">          formula:</span>
+<span class="sd">          </span>
+<span class="sd">          h – Height [meters]</span>
+<span class="sd">          </span>
+<span class="sd">          IMGw – Image width [pixels]</span>
+<span class="sd">          </span>
+<span class="sd">          IMGh – Image height [pixels]</span>
+<span class="sd">          </span>
+<span class="sd">          F – Focal length [mm]</span>
+<span class="sd">          </span>
+<span class="sd">          Sw – Sensor width [mm]</span>
+<span class="sd">          </span>
+<span class="sd">        </span>
+<span class="sd">          GSD= h*Sw / F*IMGw</span>
+<span class="sd">          </span>
+<span class="sd">        &quot;&quot;&quot;</span>        
+        
+
+
+        <span class="n">Sw</span><span class="o">=</span><span class="mf">6.2868</span>
+        <span class="n">IMGw</span><span class="o">=</span><span class="mf">4056.</span>
+        <span class="n">F</span><span class="o">=</span><span class="mf">5.</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">Ground_Sampling_Distance</span><span class="o">=</span><span class="n">Sw</span> <span class="o">*</span><span class="p">(</span><span class="n">mathlib</span><span class="o">.</span><span class="n">iss_elevation</span><span class="o">*</span><span class="mf">100.</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">F</span><span class="o">*</span><span class="n">IMGw</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;GSD calcul:</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">Ground_Sampling_Distance</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">Ground_Sampling_Distance</span> <span class="o">-</span><span class="mi">5000</span> <span class="o">&gt;</span><span class="mf">12648.0</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">Ground_Sampling_Distance</span> <span class="o">+</span><span class="mi">5000</span> <span class="o">&lt;</span><span class="mf">12648.0</span> <span class="p">:</span> <span class="c1">#remove in case of bad calcul</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">Ground_Sampling_Distance</span><span class="o">=</span><span class="mf">12648.0</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;GSD:</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">Ground_Sampling_Distance</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">__calculate_matches</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">descriptors_1</span><span class="p">,</span> <span class="n">descriptors_2</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        :Description: (internal) identify the matches between 2 pictures</span>
+<span class="sd">        </span>
+<span class="sd">        :param [] descriptors_1: descriptors of 1st pictures</span>
+<span class="sd">        :param [] descriptors_2: descriptors of 2nd pictures</span>
+<span class="sd">        </span>
+<span class="sd">        :Returns: matches([]): list of match of 2 pictures</span>
+<span class="sd">            </span>
+<span class="sd">        &quot;&quot;&quot;</span>        
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;__calculate_matches()&quot;</span><span class="p">)</span>        
+        <span class="n">brute_force</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">BFMatcher</span><span class="p">(</span><span class="n">cv2</span><span class="o">.</span><span class="n">NORM_HAMMING</span><span class="p">,</span> <span class="n">crossCheck</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">matches</span> <span class="o">=</span> <span class="n">brute_force</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">descriptors_1</span><span class="p">,</span> <span class="n">descriptors_2</span><span class="p">)</span>
+        <span class="n">matches</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">matches</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="o">.</span><span class="n">distance</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;EXIT __calculate_matches()&quot;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">matches</span>
+
+    <span class="c1"># Description: (internal) for debuguage display matches between 2 picture </span>
+    <span class="c1">#</span>
+    <span class="c1"># **********************</span>
+    <span class="c1"># * Do NOT USED IN ISS *</span>
+    <span class="c1"># **********************</span>
+    <span class="c1">#</span>
+    <span class="c1"># input</span>
+    <span class="c1">#</span>
+    <span class="c1"># output</span>
+    <span class="c1">#</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">__display_matches</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">image_1</span><span class="p">,</span>  <span class="n">image_2</span><span class="p">,</span>  <span class="n">matches</span><span class="p">):</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;__display_matches(</span><span class="si">{</span><span class="n">image_1</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">)</span>
+
+        <span class="n">match_img</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">drawMatches</span><span class="p">(</span><span class="n">image_1</span><span class="o">.</span><span class="n">cv</span><span class="p">,</span> <span class="n">image_1</span><span class="o">.</span><span class="n">keypoints</span><span class="p">,</span> <span class="n">image_2</span><span class="o">.</span><span class="n">cv</span><span class="p">,</span> <span class="n">image_2</span><span class="o">.</span><span class="n">keypoints</span><span class="p">,</span> <span class="n">matches</span><span class="p">[:</span><span class="mi">100</span><span class="p">],</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="n">resize</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">resize</span><span class="p">(</span><span class="n">match_img</span><span class="p">,</span> <span class="p">(</span><span class="mi">1600</span><span class="p">,</span><span class="mi">600</span><span class="p">),</span> <span class="n">interpolation</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">INTER_AREA</span><span class="p">)</span>
+        <span class="n">cv2</span><span class="o">.</span><span class="n">imwrite</span><span class="p">(</span><span class="n">image_1</span><span class="o">.</span><span class="n">name</span><span class="o">+</span><span class="s2">&quot;2.jpg&quot;</span><span class="p">,</span> <span class="n">resize</span><span class="p">)</span>
+        <span class="c1">#cv2.imshow(&#39;matches&#39;, resize)</span>
+        <span class="c1">#cv2.waitKey(0)</span>
+        <span class="c1">#cv2.destroyWindow(&#39;matches&#39;)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">__found_matches</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">image_1</span><span class="p">,</span><span class="n">image_2</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        :Description: (internal) found matches between 2 pictures</span>
+<span class="sd">        </span>
+<span class="sd">        :param struct_picture image_1: 1st pictures to be analyse</span>
+<span class="sd">        :param struct_picture image_2: 2nd pictures to be analyse</span>
+<span class="sd">        </span>
+<span class="sd">        :Returns: </span>
+<span class="sd">            - keypoints_1([]):</span>
+<span class="sd">              list of origin point in picture_1</span>
+
+<span class="sd">            - keypoints_2([]):</span>
+<span class="sd">              list of destination point in picture_2</span>
+
+<span class="sd">            - matches([]): </span>
+<span class="sd">              list of match of 2 pictures</span>
+<span class="sd">            </span>
+<span class="sd">        &quot;&quot;&quot;</span>        
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;__found_matches()&quot;</span><span class="p">)</span>
+        <span class="n">keypoints_1</span><span class="o">=</span> <span class="n">image_1</span><span class="o">.</span><span class="n">keypoints</span>
+        <span class="n">keypoints_2</span><span class="o">=</span> <span class="n">image_2</span><span class="o">.</span><span class="n">keypoints</span>
+        <span class="n">descriptors_1</span><span class="o">=</span> <span class="n">image_1</span><span class="o">.</span><span class="n">descriptors</span>
+        <span class="n">descriptors_2</span> <span class="o">=</span> <span class="n">image_2</span><span class="o">.</span><span class="n">descriptors</span>
+        <span class="n">matches</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__calculate_matches</span><span class="p">(</span><span class="n">descriptors_1</span><span class="p">,</span> <span class="n">descriptors_2</span><span class="p">)</span> <span class="c1"># Match descriptors</span>
+        <span class="c1"># self.__display_matches(image_1,  image_1,  matches) # for debug OONLY</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;EXIT __found_matches()&quot;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">keypoints_1</span><span class="p">,</span> <span class="n">keypoints_2</span><span class="p">,</span> <span class="n">matches</span>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">__find_matching_coordinates</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">keypoints_1</span><span class="p">,</span> <span class="n">keypoints_2</span><span class="p">,</span> <span class="n">matches</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        :Description: (internal) found coordinate of match of 2 pictures</span>
+<span class="sd">        </span>
+<span class="sd">        :param [] keypoints_1: list of origin point in picture_1</span>
+<span class="sd">        :param [] keypoints_2: list of origin point in picture_1</span>
+<span class="sd">        </span>
+<span class="sd">        :Returns: </span>
+<span class="sd">            - coordinates_1([]):</span>
+<span class="sd">              list of coordinate points in origin</span>
+
+<span class="sd">            - coordinates_2([]):</span>
+<span class="sd">              list of coordinate points in destination</span>
+<span class="sd">            </span>
+<span class="sd">        &quot;&quot;&quot;</span>   
+        <span class="n">coordinates_1</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">coordinates_2</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">match</span> <span class="ow">in</span> <span class="n">matches</span><span class="p">:</span>
+            <span class="n">image_1_idx</span> <span class="o">=</span> <span class="n">match</span><span class="o">.</span><span class="n">queryIdx</span>
+            <span class="n">image_2_idx</span> <span class="o">=</span> <span class="n">match</span><span class="o">.</span><span class="n">trainIdx</span>
+            <span class="p">(</span><span class="n">x1</span><span class="p">,</span><span class="n">y1</span><span class="p">)</span> <span class="o">=</span> <span class="n">keypoints_1</span><span class="p">[</span><span class="n">image_1_idx</span><span class="p">]</span><span class="o">.</span><span class="n">pt</span>
+            <span class="p">(</span><span class="n">x2</span><span class="p">,</span><span class="n">y2</span><span class="p">)</span> <span class="o">=</span> <span class="n">keypoints_2</span><span class="p">[</span><span class="n">image_2_idx</span><span class="p">]</span><span class="o">.</span><span class="n">pt</span>
+            <span class="n">coordinates_1</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">x1</span><span class="p">,</span><span class="n">y1</span><span class="p">))</span>
+            <span class="n">coordinates_2</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">x2</span><span class="p">,</span><span class="n">y2</span><span class="p">))</span>
+        <span class="k">return</span> <span class="n">coordinates_1</span><span class="p">,</span> <span class="n">coordinates_2</span>
+
+    <span class="c1"># Description: found mean between to range of a 2 liste of coordinate</span>
+    <span class="c1">#</span>
+    <span class="c1"># input</span>
+    <span class="c1">#   coordinates_1, coordinates_2 of 2 match pictures</span>
+    <span class="c1">#</span>
+    <span class="c1"># output</span>
+    <span class="c1">#   mean of range between 2 pictures</span>
+    <span class="c1">#</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">__calculate_mean_range</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">coordinates_1</span><span class="p">,</span> <span class="n">coordinates_2</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        :Description: (internal) found mean between to range of a 2 lists of coordinate</span>
+<span class="sd">        </span>
+<span class="sd">        :param [] coordinates_1: list of coordinate points in origin</span>
+<span class="sd">        :param [] coordinates_2: list of coordinate points in destination</span>
+<span class="sd">        </span>
+<span class="sd">        :Returns: range(float) mean range </span>
+<span class="sd">            </span>
+<span class="sd">        &quot;&quot;&quot;</span>   
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;__calculate_mean_range()&quot;</span><span class="p">)</span>
+        <span class="n">all_range</span><span class="o">=</span><span class="p">[]</span>
+        <span class="n">angle</span><span class="o">=</span><span class="p">[]</span>
+        
+        <span class="n">merged_coordinates</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">coordinates_1</span><span class="p">,</span> <span class="n">coordinates_2</span><span class="p">))</span>
+        <span class="k">for</span> <span class="n">coordinate</span> <span class="ow">in</span> <span class="n">merged_coordinates</span><span class="p">:</span> <span class="c1"># Calculate the medium angle</span>
+            <span class="n">x_difference</span> <span class="o">=</span> <span class="n">coordinate</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">coordinate</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
+            <span class="n">y_difference</span> <span class="o">=</span> <span class="n">coordinate</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">coordinate</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span>
+            <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">x_difference</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mf">0.00001</span> <span class="ow">and</span> <span class="nb">abs</span><span class="p">(</span><span class="n">y_difference</span><span class="p">)</span><span class="o">&gt;</span><span class="mf">0.00001</span><span class="p">:</span> <span class="c1">#check for remove unavailability data</span>
+                <span class="n">angle</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">atan</span><span class="p">(</span><span class="n">x_difference</span><span class="o">/</span><span class="n">y_difference</span><span class="p">))</span>        
+        <span class="n">mean_angle</span><span class="o">=</span><span class="nb">abs</span><span class="p">(</span><span class="n">mathlib</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">angle</span><span class="p">))</span>
+        <span class="n">std_Dev</span><span class="o">=</span><span class="nb">abs</span><span class="p">(</span><span class="n">mathlib</span><span class="o">.</span><span class="n">standard_deviation</span><span class="p">(</span><span class="n">angle</span><span class="p">))</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;mean angle:</span><span class="si">{</span><span class="n">mean_angle</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;standard deviation:</span><span class="si">{</span><span class="n">std_Dev</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+        <span class="k">for</span> <span class="n">coordinate</span> <span class="ow">in</span> <span class="n">merged_coordinates</span><span class="p">:</span>
+            <span class="n">x_difference</span> <span class="o">=</span> <span class="n">coordinate</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">coordinate</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
+            <span class="n">y_difference</span> <span class="o">=</span> <span class="n">coordinate</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">coordinate</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span>
+            <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">x_difference</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mf">0.00001</span> <span class="ow">and</span> <span class="nb">abs</span><span class="p">(</span><span class="n">y_difference</span><span class="p">)</span><span class="o">&gt;</span><span class="mf">0.00001</span><span class="p">:</span> <span class="c1">#check for remove unavailability data</span>
+                <span class="n">current_angle</span><span class="o">=</span><span class="nb">abs</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">atan</span><span class="p">(</span><span class="n">x_difference</span><span class="o">/</span><span class="n">y_difference</span><span class="p">))</span>
+                <span class="k">if</span> <span class="p">(</span><span class="n">mean_angle</span><span class="o">-</span><span class="n">std_Dev</span><span class="o">&lt;</span><span class="n">current_angle</span><span class="p">)</span> <span class="ow">and</span> <span class="p">(</span><span class="n">current_angle</span><span class="o">&lt;</span><span class="n">mean_angle</span><span class="o">+</span><span class="n">std_Dev</span><span class="p">):</span>
+                    <span class="nb">range</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">hypot</span><span class="p">(</span><span class="n">x_difference</span><span class="p">,</span> <span class="n">y_difference</span><span class="p">)</span>
+                    <span class="n">all_range</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">range</span><span class="p">)</span>
+       
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;EXIT __calculate_mean_range(</span><span class="si">{</span><span class="n">mathlib</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">all_range</span><span class="p">)</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">mathlib</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">all_range</span><span class="p">)</span>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">__calculate_speed_in_kmps</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">mean_range</span><span class="p">,</span> <span class="n">GSD</span><span class="p">,</span> <span class="n">time_delta</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        :Description: (internal) calculate speed</span>
+<span class="sd">        </span>
+<span class="sd">        :param float mean_range: mean of range between 2 pictures</span>
+<span class="sd">        :param float GSD: GSD Ground Sampling Distance</span>
+<span class="sd">        :param float time_delta: time_delta time between 2 pictures</span>
+<span class="sd">        </span>
+<span class="sd">        </span>
+<span class="sd">        :Returns: current_speed(float) estimate speed of ISS</span>
+<span class="sd">            </span>
+<span class="sd">        &quot;&quot;&quot;</span>   
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;__calculate_speed_in_kmps(</span><span class="si">{</span><span class="n">mean_range</span><span class="si">}</span><span class="s2">,</span><span class="si">{</span><span class="n">GSD</span><span class="si">}</span><span class="s2">,</span><span class="si">{</span><span class="n">time_delta</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">)</span>
+        <span class="nb">range</span> <span class="o">=</span> <span class="n">mean_range</span> <span class="o">*</span> <span class="n">GSD</span> <span class="o">/</span> <span class="mf">100000.0</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;range: </span><span class="si">{</span><span class="nb">range</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;time: </span><span class="si">{</span><span class="nb">abs</span><span class="p">(</span><span class="n">time_delta</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="n">current_speed</span> <span class="o">=</span> <span class="nb">range</span> <span class="o">/</span> <span class="nb">abs</span><span class="p">(</span><span class="n">time_delta</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;speed </span><span class="si">{</span><span class="n">current_speed</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">current_speed</span>
+
+    <span class="c1"># Description: calculate ISS speed between 2 pictures</span>
+    <span class="c1">#</span>
+    <span class="c1"># input</span>
+    <span class="c1">#   image_1,image_2 to be compare in &quot;struct_picture&quot; format</span>
+    <span class="c1">#</span>
+    <span class="c1"># output</span>
+    <span class="c1">#   speed in km/s</span>
+    <span class="c1">#</span>
+<div class="viewcode-block" id="caculate_img.calculate_speed">
+<a class="viewcode-back" href="../imagelib.html#imagelib.caculate_img.calculate_speed">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">calculate_speed</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">image_1</span><span class="p">,</span><span class="n">image_2</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        :Description: calculate ISS speed between 2 pictures</span>
+<span class="sd">        </span>
+<span class="sd">        :param struct_picture image_1: 1st pictures to be analyse</span>
+<span class="sd">        :param struct_picture image_2: 2nd pictures to be analyse</span>
+<span class="sd">        </span>
+<span class="sd">        </span>
+<span class="sd">        :Returns: current_speed(float) estimate speed of ISS</span>
+<span class="sd">            </span>
+<span class="sd">        &quot;&quot;&quot;</span>   
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">image_1</span><span class="o">==</span><span class="mi">0</span> <span class="ow">or</span> <span class="n">image_2</span><span class="o">==</span><span class="mi">0</span><span class="p">:</span> <span class="c1"># check if image exist</span>
+                <span class="k">return</span> <span class="mi">0</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;calcul_speed(image1:</span><span class="si">{</span><span class="n">image_1</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">,image2:</span><span class="si">{</span><span class="n">image_2</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">)</span>
+            <span class="n">time_delta</span><span class="o">=</span><span class="nb">abs</span><span class="p">(</span><span class="n">image_2</span><span class="o">.</span><span class="n">time</span><span class="o">-</span><span class="n">image_1</span><span class="o">.</span><span class="n">time</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">__calculate_GSD</span><span class="p">()</span>
+            <span class="n">keypoints_1</span><span class="p">,</span> <span class="n">keypoints_2</span><span class="p">,</span> <span class="n">matches</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">__found_matches</span><span class="p">(</span><span class="n">image_1</span><span class="p">,</span><span class="n">image_2</span><span class="p">)</span>
+            <span class="n">coordinates_1</span><span class="p">,</span> <span class="n">coordinates_2</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__find_matching_coordinates</span><span class="p">(</span><span class="n">keypoints_1</span><span class="p">,</span> <span class="n">keypoints_2</span><span class="p">,</span> <span class="n">matches</span><span class="p">)</span>
+            <span class="n">mean_range</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__calculate_mean_range</span><span class="p">(</span><span class="n">coordinates_1</span><span class="p">,</span> <span class="n">coordinates_2</span><span class="p">)</span>
+            <span class="n">current_speed</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__calculate_speed_in_kmps</span><span class="p">(</span><span class="n">mean_range</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">Ground_Sampling_Distance</span> <span class="p">,</span> <span class="n">time_delta</span><span class="p">)</span><span class="o">+</span><span class="n">mathlib</span><span class="o">.</span><span class="n">iss_speed_correction_earth_rotation</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Exit calcul_speed(</span><span class="si">{</span><span class="n">image_1</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">,</span><span class="si">{</span><span class="n">image_2</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">) =&gt; speed </span><span class="si">{</span><span class="n">current_speed</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="k">except</span><span class="p">:</span>
+            <span class="n">current_speed</span><span class="o">=</span><span class="mi">0</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">&quot;Error in TRY on calculate_speed&quot;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">current_speed</span></div>
+</div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Copyright 2025/2026, NewSchool College.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

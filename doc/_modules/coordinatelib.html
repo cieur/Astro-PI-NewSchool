@@ -1,0 +1,225 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>coordinatelib &mdash; Astropi 1.0.1 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=e59714d7" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=292eb321"></script>
+      <script src="../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            Astropi
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Table of Contents</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introduction.html#author">2. Author</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Algorithm.html">3. Algorithm</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../4%20Method.html">4. Four methods to determine the speed of the ISS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Module.html">5. Module Structure</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Astropi</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Module code</a></li>
+      <li class="breadcrumb-item active">coordinatelib</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for coordinatelib</h1><div class="highlight"><pre>
+<span></span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">Library to analyse 2 pictures for calculate speed</span>
+<span class="sd">      </span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="c1"># -*- coding: utf-8 -*-</span>
+<span class="n">__author__</span> <span class="o">=</span> <span class="s2">&quot;NANCY, ARTHUR, MATHIS, MATTHEW&quot;</span>
+<span class="n">__copyright__</span> <span class="o">=</span> <span class="s2">&quot;Copyright 2025/2026, NewSchool College&quot;</span>
+<span class="n">__credits__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;NANCY&quot;</span><span class="p">,</span> <span class="s2">&quot;ARTHUR&quot;</span><span class="p">,</span> <span class="s2">&quot;MATHIS&quot;</span><span class="p">,</span> <span class="s2">&quot;MATTHEW&quot;</span><span class="p">]</span>
+<span class="n">__license__</span> <span class="o">=</span> <span class="s2">&quot;GPL&quot;</span>
+<span class="n">__version__</span> <span class="o">=</span> <span class="s2">&quot;1.0.1&quot;</span>
+<span class="n">__maintainer__</span> <span class="o">=</span> <span class="s2">&quot;NewSchool College&quot;</span>
+<span class="n">__email__</span> <span class="o">=</span> <span class="s2">&quot;astropi.newschool2025@free.fr&quot;</span>
+<span class="n">__status__</span> <span class="o">=</span> <span class="s2">&quot;Development&quot;</span> <span class="c1">#&quot;Production&quot;</span>
+
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">sin</span><span class="p">,</span> <span class="n">cos</span><span class="p">,</span> <span class="n">pi</span><span class="p">,</span> <span class="n">atan2</span><span class="p">,</span> <span class="n">sqrt</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">logzero</span><span class="w"> </span><span class="kn">import</span> <span class="n">logger</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">mathlib</span>
+
+<div class="viewcode-block" id="coordinate_data">
+<a class="viewcode-back" href="../coordinatlib.html#coordinatelib.coordinate_data">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">coordinate_data</span><span class="p">:</span>
+    <span class="c1">#: latitude</span>
+    <span class="n">latitude</span><span class="p">:</span><span class="nb">float</span>
+    <span class="c1">#: longitude</span>
+    <span class="n">longitude</span><span class="p">:</span><span class="nb">float</span>
+    <span class="c1">#: time to capture</span>
+    <span class="n">coord_time</span><span class="p">:</span><span class="nb">int</span>
+    <span class="c1">#: ISS rayon durig the capture data</span>
+    <span class="n">rayon_iss</span><span class="p">:</span><span class="nb">float</span>
+    <span class="c1">#: Speed Earth durig the capture data</span>
+    <span class="n">Speed_earth</span><span class="p">:</span><span class="nb">float</span>
+    
+    <span class="c1"># inistalisation of an element</span>
+<div class="viewcode-block" id="coordinate_data.__init__">
+<a class="viewcode-back" href="../coordinatlib.html#coordinatelib.coordinate_data.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">latitude</span><span class="p">,</span><span class="n">longitude</span><span class="p">,</span><span class="n">coord_time</span><span class="p">,</span><span class="n">rayon_iss</span><span class="p">,</span><span class="n">Speed_earth</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+
+<span class="sd">        :Description: Constructor to coordinate_data</span>
+<span class="sd">        </span>
+<span class="sd">        :param float latitude: latitude of point </span>
+<span class="sd">        :param float longitude: longitude of point </span>
+<span class="sd">        :param float coord_time: time of point </span>
+<span class="sd">        :param float Speed_earth: Speed Earth durig the capture data</span>
+<span class="sd">        </span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">latitude</span><span class="o">=</span><span class="n">latitude</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">longitude</span><span class="o">=</span><span class="n">longitude</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">coord_time</span><span class="o">=</span><span class="n">coord_time</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">rayon_iss</span><span class="o">=</span><span class="n">rayon_iss</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">Speed_earth</span><span class="o">=</span><span class="n">Speed_earth</span></div>
+</div>
+
+
+<div class="viewcode-block" id="__deg2rad">
+<a class="viewcode-back" href="../coordinatlib.html#coordinatelib.__deg2rad">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">__deg2rad</span><span class="p">(</span><span class="n">dd</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+
+<span class="sd">    :Description: Convert angle &quot;degree&quot; to &quot;radians&quot;</span>
+<span class="sd">    </span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">return</span> <span class="n">dd</span><span class="o">/</span><span class="mi">180</span><span class="o">*</span><span class="n">pi</span></div>
+
+
+<div class="viewcode-block" id="__rangeGPS">
+<a class="viewcode-back" href="../coordinatlib.html#coordinatelib.__rangeGPS">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">__rangeGPS</span><span class="p">(</span><span class="n">latA</span><span class="p">,</span> <span class="n">longA</span><span class="p">,</span> <span class="n">latB</span><span class="p">,</span> <span class="n">longB</span><span class="p">,</span><span class="n">rayon_iss</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    :Description: calculate the range between 2 points on earth (formula Thaddeus Vincenty)</span>
+
+<span class="sd">    :param float latA: latitude of point A</span>
+<span class="sd">    :param float longA: longitute of point A</span>
+<span class="sd">    :param float latB: latitude of point B</span>
+<span class="sd">    :param float longB: longitute of point B</span>
+<span class="sd">    :param float rayon_iss: ISS rayon</span>
+
+<span class="sd">    :returns: range based on between 2 points</span>
+
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="c1"># haversine formula</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;__distanceGPS(latA:</span><span class="si">{</span><span class="n">latA</span><span class="si">}</span><span class="s2">, longA:</span><span class="si">{</span><span class="n">longA</span><span class="si">}</span><span class="s2">, latB:</span><span class="si">{</span><span class="n">latB</span><span class="si">}</span><span class="s2">, longB:</span><span class="si">{</span><span class="n">longB</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">)</span>
+
+    <span class="n">dlon</span> <span class="o">=</span> <span class="n">longB</span> <span class="o">-</span> <span class="n">longA</span>
+    <span class="n">dlat</span> <span class="o">=</span> <span class="n">latB</span> <span class="o">-</span> <span class="n">latA</span>
+    <span class="n">a</span> <span class="o">=</span> <span class="p">(</span><span class="n">sin</span><span class="p">(</span><span class="n">dlat</span><span class="o">/</span><span class="mi">2</span><span class="p">))</span><span class="o">**</span><span class="mi">2</span> <span class="o">+</span> <span class="n">cos</span><span class="p">(</span><span class="n">latA</span><span class="p">)</span> <span class="o">*</span> <span class="n">cos</span><span class="p">(</span><span class="n">latB</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">sin</span><span class="p">(</span><span class="n">dlon</span><span class="o">/</span><span class="mi">2</span><span class="p">))</span><span class="o">**</span><span class="mi">2</span>
+    <span class="n">c</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">atan2</span><span class="p">(</span><span class="n">sqrt</span><span class="p">(</span><span class="n">a</span><span class="p">),</span> <span class="n">sqrt</span><span class="p">(</span><span class="mi">1</span><span class="o">-</span><span class="n">a</span><span class="p">))</span>
+    <span class="n">rangeISS</span> <span class="o">=</span> <span class="n">rayon_iss</span> <span class="o">*</span> <span class="n">c</span>    
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;EXIT __rangeGPS:</span><span class="si">{</span><span class="n">rangeISS</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">rangeISS</span></div>
+
+    
+
+<div class="viewcode-block" id="calcul_speed_coordinate">
+<a class="viewcode-back" href="../coordinatlib.html#coordinatelib.calcul_speed_coordinate">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">calcul_speed_coordinate</span><span class="p">(</span><span class="n">point1</span><span class="p">,</span><span class="n">point2</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+
+<span class="sd">    :Description: calculate the speed from 2 GPS coordinate and time</span>
+
+<span class="sd">    :param coordinate_data point1: origine point </span>
+<span class="sd">    :param coordinate_data point2: destination point</span>
+
+<span class="sd">    :returns: speed based on information in image_1 and image_2 (0 if error)</span>
+
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">try</span><span class="p">:</span>
+         
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;calcul_speed_coordinate(point1:</span><span class="si">{</span><span class="n">point1</span><span class="si">}</span><span class="s2">),point2:</span><span class="si">{</span><span class="n">point2</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">)</span>
+        <span class="n">rangeISS</span><span class="o">=</span><span class="n">__rangeGPS</span><span class="p">(</span><span class="n">__deg2rad</span><span class="p">(</span><span class="n">point1</span><span class="o">.</span><span class="n">latitude</span><span class="p">),</span><span class="n">__deg2rad</span><span class="p">(</span><span class="n">point1</span><span class="o">.</span><span class="n">longitude</span><span class="p">),</span>
+                                <span class="n">__deg2rad</span><span class="p">(</span><span class="n">point2</span><span class="o">.</span><span class="n">latitude</span><span class="p">),</span><span class="n">__deg2rad</span><span class="p">(</span><span class="n">point2</span><span class="o">.</span><span class="n">longitude</span><span class="p">),</span><span class="n">point1</span><span class="o">.</span><span class="n">rayon_iss</span><span class="p">)</span>
+        <span class="n">current_speed</span> <span class="o">=</span> <span class="n">rangeISS</span> <span class="o">/</span> <span class="nb">abs</span><span class="p">(</span><span class="n">point1</span><span class="o">.</span><span class="n">coord_time</span><span class="o">-</span><span class="n">point2</span><span class="o">.</span><span class="n">coord_time</span><span class="p">)</span>
+        <span class="n">current_speed</span> <span class="o">=</span><span class="n">point1</span><span class="o">.</span><span class="n">Speed_earth</span><span class="o">+</span><span class="p">(</span><span class="n">current_speed</span><span class="o">/</span><span class="mi">1000</span><span class="p">)</span>  <span class="c1"># converti en km</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;EXIT calcul_speed_coordinate speed:</span><span class="si">{</span><span class="n">current_speed</span><span class="si">}</span><span class="s2">, range:</span><span class="si">{</span><span class="n">rangeISS</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="k">except</span><span class="p">:</span>
+        <span class="n">current_speed</span><span class="o">=</span><span class="mi">0</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">&quot;Error in TRY on calcul_speed_coordinate&quot;</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">current_speed</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Copyright 2025/2026, NewSchool College.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

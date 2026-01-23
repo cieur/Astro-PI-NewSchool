@@ -1,0 +1,413 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>mainFct &mdash; Astropi 1.0.1 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=e59714d7" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=292eb321"></script>
+      <script src="../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            Astropi
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Table of Contents</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../introduction.html">1. Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introduction.html#author">2. Author</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Algorithm.html">3. Algorithm</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../4%20Method.html">4. Four methods to determine the speed of the ISS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Module.html">5. Module Structure</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Astropi</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Module code</a></li>
+      <li class="breadcrumb-item active">mainFct</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for mainFct</h1><div class="highlight"><pre>
+<span></span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">This libreary is the main function for main module</span>
+
+<span class="sd">**It include:**</span>
+
+<span class="sd">- loop_capture_data</span>
+
+<span class="sd">- calcul_result</span>
+
+<span class="sd">- write_result</span>
+<span class="sd">&quot;&quot;&quot;</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">logzero</span><span class="w"> </span><span class="kn">import</span> <span class="n">logger</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">mathlib</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">time</span><span class="w"> </span><span class="kn">import</span> <span class="n">sleep</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">getpicture</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">imagelib</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">coordinatelib</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">gyroscope</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">magneto</span>
+
+<span class="c1"># Description:Main program</span>
+
+<span class="c1">#: folder for captured IMG (used only for simulation)</span>
+<span class="n">FOLDER_PICTURE</span> <span class="o">=</span><span class="s2">&quot;img2&quot;</span>
+<span class="c1"># library initialisation</span>
+<span class="c1">#: Create an instance of class picture_camera</span>
+<span class="n">CapturePicture</span><span class="o">=</span><span class="n">getpicture</span><span class="o">.</span><span class="n">picture_camera</span><span class="p">(</span><span class="n">FOLDER_PICTURE</span><span class="p">)</span>
+<span class="c1">#: Create an instance of class gyroscope</span>
+<span class="n">GyroscopeISS</span><span class="o">=</span><span class="n">gyroscope</span><span class="o">.</span><span class="n">gyroscope</span><span class="p">()</span>
+<span class="c1">#: Create an instance of class magnetic</span>
+<span class="n">MagneticISS</span><span class="o">=</span><span class="n">magneto</span><span class="o">.</span><span class="n">magnetic</span><span class="p">()</span>
+<span class="c1">#: Create an instance of class caculate_img</span>
+<span class="n">CalculateImg</span><span class="o">=</span><span class="n">imagelib</span><span class="o">.</span><span class="n">caculate_img</span><span class="p">()</span>
+
+<span class="n">base_folder</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span>
+
+<div class="viewcode-block" id="loop_capture_data">
+<a class="viewcode-back" href="../mainFct.html#mainFct.loop_capture_data">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">loop_capture_data</span><span class="p">(</span><span class="n">EndTime</span><span class="p">,</span><span class="n">TIME</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    :Description: Loop of (TIME) to capture Image data, GPS, Gyroscope and Magnetometer</span>
+<span class="sd">    </span>
+<span class="sd">    :param int EndTime: time to stop the loop</span>
+<span class="sd">    :param int TIME: time between 2 points of data capture</span>
+
+<span class="sd">    :Returns:</span>
+<span class="sd">        - list_image ([struct_picture]):</span>
+<span class="sd">          List of pictures captured</span>
+<span class="sd">        </span>
+<span class="sd">        - list_speed_image ([float]):</span>
+<span class="sd">          List of speed of picture captured</span>
+<span class="sd">        </span>
+<span class="sd">        - list_coordinate_GPS ([struct_picture]):</span>
+<span class="sd">          List of GPS coordinate of the picture captured</span>
+<span class="sd">        </span>
+<span class="sd">        - list_coordinate_gyroscope ([gyroscope_data]):</span>
+<span class="sd">          List of gyroscope vector</span>
+<span class="sd">          </span>
+<span class="sd">        - list_coordinate_magnetic ([magnetic_data]):</span>
+<span class="sd">          List of magnetic field vector</span>
+
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="c1"># initialisation of list</span>
+    <span class="c1">#: list for speed calculation by picture</span>
+    <span class="n">list_speed_image</span><span class="o">=</span><span class="p">[]</span>
+    <span class="c1">#: list for memory gyroscope axe</span>
+    <span class="n">list_coordinate_gyroscope</span><span class="o">=</span><span class="p">[]</span>
+    <span class="c1">#: list for memory magnetic axe</span>
+    <span class="n">list_coordinate_magnetic</span><span class="o">=</span><span class="p">[]</span>
+    <span class="c1">#: list for memory coordinate of each GPS position</span>
+    <span class="n">list_coordinate_GPS</span><span class="o">=</span><span class="p">[]</span>
+    <span class="c1">#: list of all picture captured</span>
+    <span class="n">list_image</span><span class="o">=</span><span class="p">[]</span>
+    <span class="k">while</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span><span class="o">&lt;</span><span class="n">EndTime</span><span class="p">:</span> 
+        <span class="n">current_time</span><span class="o">=</span><span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Start a capture at:</span><span class="si">{</span><span class="n">current_time</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+        <span class="c1">#correction for ISS elevation / position</span>
+        <span class="n">mathlib</span><span class="o">.</span><span class="n">iss_elevation</span><span class="p">,</span> <span class="n">mathlib</span><span class="o">.</span><span class="n">iss_t_revolution</span><span class="p">,</span> <span class="n">mathlib</span><span class="o">.</span><span class="n">circle_iss</span> <span class="p">,</span> <span class="n">mathlib</span><span class="o">.</span><span class="n">rayon_iss</span><span class="p">,</span> <span class="n">mathlib</span><span class="o">.</span><span class="n">iss_speed_correction_earth_rotation</span><span class="o">=</span> <span class="n">mathlib</span><span class="o">.</span><span class="n">calulate_ISS_correction</span><span class="p">(</span><span class="n">mathlib</span><span class="o">.</span><span class="n">iss</span><span class="p">)</span>
+        
+        <span class="k">try</span><span class="p">:</span>
+            <span class="c1">#get Gyroscope axe orientation</span>
+            <span class="n">gyro_tmp</span><span class="o">=</span><span class="n">gyroscope</span><span class="o">.</span><span class="n">gyroscope_data</span><span class="p">(</span><span class="n">GyroscopeISS</span><span class="o">.</span><span class="n">get_orientation</span><span class="p">(),</span><span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">())</span>
+            <span class="k">if</span> <span class="n">gyro_tmp</span><span class="o">.</span><span class="n">coord</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">!=</span><span class="mf">0.</span> <span class="p">:</span>
+                <span class="n">list_coordinate_gyroscope</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">gyro_tmp</span><span class="p">)</span>
+        <span class="k">except</span><span class="p">:</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">&quot;Error in TRY on main on gyroscope&quot;</span><span class="p">)</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="c1">#get magnetic axe orientation</span>
+            <span class="n">magnetic_tmp</span><span class="o">=</span><span class="n">magneto</span><span class="o">.</span><span class="n">magnetic_data</span><span class="p">(</span><span class="n">MagneticISS</span><span class="o">.</span><span class="n">get_orientation</span><span class="p">(),</span><span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">())</span>
+            <span class="k">if</span> <span class="n">magnetic_tmp</span><span class="o">.</span><span class="n">coord</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">!=</span><span class="mf">0.</span> <span class="p">:</span>
+                <span class="n">list_coordinate_magnetic</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">magnetic_tmp</span><span class="p">)</span>
+        <span class="k">except</span><span class="p">:</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">&quot;Error in TRY on main on magnetic&quot;</span><span class="p">)</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="c1">#take next picture</span>
+            <span class="n">picture</span><span class="o">=</span><span class="n">CapturePicture</span><span class="o">.</span><span class="n">get_next_picture</span><span class="p">()</span>
+            <span class="n">list_image</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">picture</span><span class="p">)</span>
+            
+            <span class="c1">#calculate speed by analyse (n-2;n-1) with n pictures</span>
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">list_image</span><span class="p">)</span><span class="o">&gt;</span><span class="mi">2</span><span class="p">:</span>
+                <span class="n">speedIMG</span><span class="o">=</span><span class="n">CalculateImg</span><span class="o">.</span><span class="n">calculate_speed</span><span class="p">(</span><span class="n">list_image</span><span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="n">list_image</span><span class="p">)</span><span class="o">-</span><span class="mi">3</span><span class="p">],</span><span class="n">list_image</span><span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="n">list_image</span><span class="p">)</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+                <span class="k">if</span> <span class="n">speedIMG</span><span class="o">&gt;</span><span class="mi">0</span><span class="p">:</span>
+                    <span class="n">list_speed_image</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">speedIMG</span><span class="p">)</span>
+                    <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">&quot;Speed picture:&quot;</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="n">speedIMG</span><span class="p">))</span>
+                <span class="n">speedIMG</span><span class="o">=</span><span class="n">CalculateImg</span><span class="o">.</span><span class="n">calculate_speed</span><span class="p">(</span><span class="n">list_image</span><span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="n">list_image</span><span class="p">)</span><span class="o">-</span><span class="mi">2</span><span class="p">],</span><span class="n">list_image</span><span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="n">list_image</span><span class="p">)</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+                <span class="k">if</span> <span class="n">speedIMG</span><span class="o">&gt;</span><span class="mi">0</span><span class="p">:</span>
+                    <span class="n">list_speed_image</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">speedIMG</span><span class="p">)</span>
+                    <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">&quot;Speed picture:&quot;</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="n">speedIMG</span><span class="p">))</span>
+          
+            <span class="c1">#add coordinate of picture in the list</span>
+            <span class="n">list_coordinate_GPS</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">coordinatelib</span><span class="o">.</span><span class="n">coordinate_data</span><span class="p">(</span><span class="n">picture</span><span class="o">.</span><span class="n">latitude</span><span class="p">,</span><span class="n">picture</span><span class="o">.</span><span class="n">longitude</span><span class="p">,</span><span class="n">picture</span><span class="o">.</span><span class="n">time</span><span class="p">,</span><span class="n">mathlib</span><span class="o">.</span><span class="n">rayon_iss</span><span class="p">,</span><span class="n">mathlib</span><span class="o">.</span><span class="n">iss_speed_correction_earth_rotation</span><span class="p">))</span>
+        <span class="k">except</span><span class="p">:</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">&quot;Error in TRY on main on  picture&quot;</span><span class="p">)</span>
+
+        <span class="k">while</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span><span class="o">&lt;</span><span class="p">(</span><span class="n">current_time</span><span class="o">+</span><span class="n">TIME</span><span class="p">):</span> <span class="n">sleep</span><span class="p">(</span><span class="mf">0.1</span><span class="p">)</span> <span class="c1">#wait until TME is not finish</span>
+            
+    <span class="c1">#end off data capture</span>
+    <span class="n">CapturePicture</span><span class="o">.</span><span class="n">end_cam</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">list_image</span><span class="p">,</span> <span class="n">list_speed_image</span><span class="p">,</span> <span class="n">list_coordinate_GPS</span><span class="p">,</span> <span class="n">list_coordinate_gyroscope</span><span class="p">,</span> <span class="n">list_coordinate_magnetic</span></div>
+
+
+
+<div class="viewcode-block" id="calcul_result">
+<a class="viewcode-back" href="../mainFct.html#mainFct.calcul_result">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">calcul_result</span><span class="p">(</span><span class="n">list_speed_image</span><span class="p">,</span> <span class="n">list_coordinate_GPS</span><span class="p">,</span> <span class="n">list_coordinate_gyroscope</span><span class="p">,</span> <span class="n">list_coordinate_magnetic</span><span class="p">,</span><span class="n">TIME</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    :Description: Calculate the result of the previous loop</span>
+<span class="sd">    </span>
+<span class="sd">    :param [float] list_speed_image: List of speed of picture captured</span>
+<span class="sd">    :param [struct_picture] list_coordinate_GPS: List of GPS coordinate of the picture captured</span>
+<span class="sd">    :param [gyroscope_data] list_coordinate_gyroscope: List of gyroscope vector</span>
+<span class="sd">    :param [magnetic_data] list_coordinate_magnetic: List of magnetic field vector</span>
+<span class="sd">    :param float TIME: Time (s) between 2 points</span>
+
+<span class="sd">    :Returns:</span>
+<span class="sd">        - estimate_kmps (float): </span>
+<span class="sd">          estimate speed of ISS</span>
+
+<span class="sd">        - speed_image (loat): </span>
+<span class="sd">          estimate speed of ISS with picture</span>
+<span class="sd">          </span>
+<span class="sd">        - speed_GPS (loat):</span>
+<span class="sd">          estimate speed of ISS with GPS</span>
+<span class="sd">          </span>
+<span class="sd">        - speed_gyroscope (float):</span>
+<span class="sd">          estimate speed of ISS with gyroscope</span>
+<span class="sd">          </span>
+<span class="sd">        - speed_magnetic (float): </span>
+<span class="sd">          estimate speed of ISS with magnetic field</span>
+
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">list_speed_coordinate_GPS</span><span class="o">=</span><span class="p">[]</span>
+    <span class="c1">#calculate speed with GPS coordinate</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">list_coordinate_GPS</span><span class="p">)):</span>
+        <span class="k">if</span> <span class="n">i</span><span class="o">&gt;</span><span class="mi">4</span><span class="p">:</span> <span class="c1">#calculate speed by analyse (n-4;n-3;n-2;n-1)    </span>
+            <span class="n">speed</span><span class="o">=</span><span class="n">coordinatelib</span><span class="o">.</span><span class="n">calcul_speed_coordinate</span><span class="p">(</span><span class="n">list_coordinate_GPS</span><span class="p">[</span><span class="n">i</span><span class="o">-</span><span class="mi">4</span><span class="p">],</span><span class="n">list_coordinate_GPS</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
+            <span class="n">list_speed_coordinate_GPS</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">speed</span><span class="p">)</span>
+            <span class="n">speed</span><span class="o">=</span><span class="n">coordinatelib</span><span class="o">.</span><span class="n">calcul_speed_coordinate</span><span class="p">(</span><span class="n">list_coordinate_GPS</span><span class="p">[</span><span class="n">i</span><span class="o">-</span><span class="mi">3</span><span class="p">],</span><span class="n">list_coordinate_GPS</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
+            <span class="n">list_speed_coordinate_GPS</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">speed</span><span class="p">)</span>
+            <span class="n">speed</span><span class="o">=</span><span class="n">coordinatelib</span><span class="o">.</span><span class="n">calcul_speed_coordinate</span><span class="p">(</span><span class="n">list_coordinate_GPS</span><span class="p">[</span><span class="n">i</span><span class="o">-</span><span class="mi">2</span><span class="p">],</span><span class="n">list_coordinate_GPS</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
+            <span class="n">list_speed_coordinate_GPS</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">speed</span><span class="p">)</span>
+            <span class="n">speed</span><span class="o">=</span><span class="n">coordinatelib</span><span class="o">.</span><span class="n">calcul_speed_coordinate</span><span class="p">(</span><span class="n">list_coordinate_GPS</span><span class="p">[</span><span class="n">i</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span><span class="n">list_coordinate_GPS</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
+            <span class="n">list_speed_coordinate_GPS</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">speed</span><span class="p">)</span>
+            
+    <span class="c1">#calculate speed with gyroscope axe</span>
+    <span class="n">speed_gyroscope</span><span class="o">=</span><span class="n">GyroscopeISS</span><span class="o">.</span><span class="n">calcul_speed_gyroscope</span><span class="p">(</span><span class="n">list_coordinate_gyroscope</span><span class="p">,</span><span class="n">TIME</span><span class="p">)</span>
+
+    <span class="c1">#calculate speed with gyroscope axe</span>
+    <span class="n">speed_magnetic</span><span class="o">=</span><span class="n">MagneticISS</span><span class="o">.</span><span class="n">calcul_speed_magneto</span><span class="p">(</span><span class="n">list_coordinate_magnetic</span><span class="p">,</span><span class="n">TIME</span><span class="p">)</span>
+
+    <span class="c1">#create file with brut result</span>
+    <span class="n">f</span> <span class="o">=</span> <span class="nb">open</span><span class="p">(</span><span class="n">base_folder</span> <span class="o">/</span><span class="s1">&#39;resultDetail.txt&#39;</span><span class="p">,</span> <span class="s1">&#39;wt&#39;</span><span class="p">,</span><span class="n">encoding</span><span class="o">=</span><span class="s2">&quot;utf-8&quot;</span><span class="p">)</span>
+    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">)</span>    
+    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">&quot;*******************************************</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">&quot;              With Out Filter</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">&quot;*******************************************</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="n">t</span><span class="o">=</span><span class="s2">&quot;Speed mean:</span><span class="si">{:.4f}</span><span class="s2"> Km/s</span><span class="se">\n</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">format</span><span class="p">((</span><span class="n">mathlib</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">list_speed_image</span><span class="p">)</span><span class="o">+</span><span class="n">mathlib</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">list_speed_coordinate_GPS</span><span class="p">)</span><span class="o">+</span><span class="n">speed_gyroscope</span><span class="o">+</span><span class="n">speed_magnetic</span><span class="p">)</span><span class="o">/</span><span class="mf">4.</span><span class="p">)</span>
+    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
+    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="n">t</span><span class="o">=</span><span class="s2">&quot;Speed Img:</span><span class="si">{:.4f}</span><span class="s2"> Km/s</span><span class="se">\n</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">mathlib</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">list_speed_image</span><span class="p">))</span>
+    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
+    <span class="n">t</span><span class="o">=</span><span class="s2">&quot;Speed GPS:</span><span class="si">{:.4f}</span><span class="s2"> Km/s</span><span class="se">\n</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">mathlib</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">list_speed_coordinate_GPS</span><span class="p">))</span>
+    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
+    <span class="n">t</span><span class="o">=</span><span class="s2">&quot;Speed Gyroscope:</span><span class="si">{:.4f}</span><span class="s2"> Km/s</span><span class="se">\n</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">speed_gyroscope</span><span class="p">)</span>
+    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
+    <span class="n">t</span><span class="o">=</span><span class="s2">&quot;Speed magnetic:</span><span class="si">{:.4f}</span><span class="s2"> Km/s</span><span class="se">\n</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">speed_magnetic</span><span class="p">)</span>
+    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
+    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">)</span>    
+    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">&quot;*******************************************</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="n">f</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+
+    <span class="c1">#remove value out of range(mean) for GPS and Img and to correct gyroscope; magnetic</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">):</span> <span class="c1">#4 loops for remove the max error</span>
+        <span class="n">temp_estimate_kmps</span><span class="o">=</span><span class="p">[]</span>
+        <span class="n">mean_speed_image</span><span class="o">=</span><span class="n">mathlib</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">list_speed_image</span><span class="p">)</span>
+        <span class="n">mean_speed_coordinate_GPS</span><span class="o">=</span><span class="n">mathlib</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">list_speed_coordinate_GPS</span><span class="p">)</span>
+        
+        <span class="k">if</span> <span class="n">mean_speed_image</span><span class="o">&gt;</span><span class="p">(</span><span class="mi">4</span><span class="o">+</span><span class="n">i</span><span class="o">/</span><span class="mi">2</span><span class="p">)</span> <span class="ow">and</span> <span class="n">mean_speed_image</span><span class="o">&lt;</span><span class="p">(</span><span class="mi">10</span><span class="o">-</span><span class="n">i</span><span class="o">/</span><span class="mi">2</span><span class="p">):</span> <span class="n">temp_estimate_kmps</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">mean_speed_image</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">mean_speed_coordinate_GPS</span><span class="o">&gt;</span><span class="p">(</span><span class="mi">4</span><span class="o">+</span><span class="n">i</span><span class="o">/</span><span class="mi">2</span><span class="p">)</span> <span class="ow">and</span> <span class="n">mean_speed_coordinate_GPS</span><span class="o">&lt;</span><span class="p">(</span><span class="mi">10</span><span class="o">-</span><span class="n">i</span><span class="o">/</span><span class="mi">2</span><span class="p">):</span> <span class="n">temp_estimate_kmps</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">mean_speed_coordinate_GPS</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">speed_gyroscope</span><span class="o">&gt;</span><span class="p">(</span><span class="mi">4</span><span class="o">+</span><span class="n">i</span><span class="o">/</span><span class="mi">2</span><span class="p">)</span> <span class="ow">and</span> <span class="n">speed_gyroscope</span><span class="o">&lt;</span><span class="p">(</span><span class="mi">10</span><span class="o">-</span><span class="n">i</span><span class="o">/</span><span class="mi">2</span><span class="p">):</span> <span class="n">temp_estimate_kmps</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">speed_gyroscope</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">speed_magnetic</span><span class="o">&gt;</span><span class="p">(</span><span class="mi">4</span><span class="o">+</span><span class="n">i</span><span class="o">/</span><span class="mi">2</span><span class="p">)</span> <span class="ow">and</span> <span class="n">speed_magnetic</span><span class="o">&lt;</span><span class="p">(</span><span class="mi">10</span><span class="o">-</span><span class="n">i</span><span class="o">/</span><span class="mi">2</span><span class="p">):</span> <span class="n">temp_estimate_kmps</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">speed_magnetic</span><span class="p">)</span>   
+        <span class="n">mean_speed</span><span class="o">=</span><span class="n">mathlib</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">temp_estimate_kmps</span><span class="p">)</span>
+        <span class="n">std_dev_speed</span><span class="o">=</span><span class="n">mathlib</span><span class="o">.</span><span class="n">standard_deviation</span><span class="p">(</span><span class="n">temp_estimate_kmps</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;with outfilter mean_speed:</span><span class="si">{</span><span class="n">mean_speed</span><span class="si">}</span><span class="s2"> std_dev_speed:</span><span class="si">{</span><span class="n">std_dev_speed</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;with outfilter mean_speed img:</span><span class="si">{</span><span class="n">mean_speed_image</span><span class="si">}</span><span class="s2"> std_dev_speed:</span><span class="si">{</span><span class="n">mathlib</span><span class="o">.</span><span class="n">standard_deviation</span><span class="p">(</span><span class="n">list_speed_image</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;with outfilter mean_speed GPS:</span><span class="si">{</span><span class="n">mean_speed_coordinate_GPS</span><span class="si">}</span><span class="s2"> std_dev_speed:</span><span class="si">{</span><span class="n">mathlib</span><span class="o">.</span><span class="n">standard_deviation</span><span class="p">(</span><span class="n">list_speed_coordinate_GPS</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        
+        <span class="c1">#remove bad computation in picture</span>
+        <span class="n">list_speed_image</span><span class="o">=</span><span class="n">mathlib</span><span class="o">.</span><span class="n">delete_error</span><span class="p">(</span><span class="n">list_speed_image</span><span class="p">,</span><span class="n">mean_speed</span><span class="p">,</span><span class="n">std_dev_speed</span><span class="p">)</span>
+        <span class="c1">#remove bad computation in GPS coordinate</span>
+        <span class="n">list_speed_coordinate_GPS</span><span class="o">=</span><span class="n">mathlib</span><span class="o">.</span><span class="n">delete_error</span><span class="p">(</span><span class="n">list_speed_coordinate_GPS</span><span class="p">,</span><span class="n">mean_speed</span><span class="p">,</span><span class="n">std_dev_speed</span><span class="p">)</span>
+        <span class="c1">#correct speed_gyroscope and speed_magnetic by 1/4 delta</span>
+        <span class="n">speed_gyroscope</span><span class="o">=</span><span class="n">speed_gyroscope</span> <span class="o">-</span> <span class="p">((</span><span class="n">speed_gyroscope</span><span class="o">-</span><span class="n">mean_speed</span><span class="p">)</span><span class="o">/</span><span class="mi">4</span><span class="p">)</span>
+        <span class="n">speed_magnetic</span><span class="o">=</span><span class="n">speed_magnetic</span> <span class="o">-</span> <span class="p">((</span><span class="n">speed_magnetic</span><span class="o">-</span><span class="n">mean_speed</span><span class="p">)</span><span class="o">/</span><span class="mi">4</span><span class="p">)</span>
+        
+    <span class="c1">#calculate medium velocity with remove value out of range</span>
+    <span class="n">temp_estimate_kmps</span><span class="o">=</span><span class="p">[]</span>
+    <span class="n">mean_speed_image</span><span class="o">=</span><span class="n">mathlib</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">list_speed_image</span><span class="p">)</span>
+    <span class="n">mean_speed_coordinate_GPS</span><span class="o">=</span><span class="n">mathlib</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">list_speed_coordinate_GPS</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">mean_speed_image</span><span class="o">&gt;</span><span class="mi">4</span> <span class="ow">and</span> <span class="n">mean_speed_image</span><span class="o">&lt;</span><span class="mi">10</span><span class="p">:</span> <span class="n">temp_estimate_kmps</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">mean_speed_image</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">mean_speed_coordinate_GPS</span><span class="o">&gt;</span><span class="mi">4</span> <span class="ow">and</span> <span class="n">mean_speed_coordinate_GPS</span><span class="o">&lt;</span><span class="mi">10</span><span class="p">:</span> <span class="n">temp_estimate_kmps</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">mean_speed_coordinate_GPS</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">speed_gyroscope</span><span class="o">&gt;</span><span class="mi">4</span> <span class="ow">and</span> <span class="n">speed_gyroscope</span><span class="o">&lt;</span><span class="mi">10</span><span class="p">:</span> <span class="n">temp_estimate_kmps</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">speed_gyroscope</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">speed_magnetic</span><span class="o">&gt;</span><span class="mi">4</span> <span class="ow">and</span> <span class="n">speed_magnetic</span><span class="o">&lt;</span><span class="mi">10</span><span class="p">:</span> <span class="n">temp_estimate_kmps</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">speed_magnetic</span><span class="p">)</span>
+    <span class="n">estimate_kmps</span><span class="o">=</span><span class="n">mathlib</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">temp_estimate_kmps</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">estimate_kmps</span><span class="p">,</span><span class="n">mean_speed_image</span><span class="p">,</span> <span class="n">mean_speed_coordinate_GPS</span><span class="p">,</span><span class="n">speed_gyroscope</span><span class="p">,</span><span class="n">speed_magnetic</span></div>
+
+
+<div class="viewcode-block" id="write_result">
+<a class="viewcode-back" href="../mainFct.html#mainFct.write_result">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">write_result</span><span class="p">(</span><span class="n">estimate_kmps</span><span class="p">,</span><span class="n">speed_image</span><span class="p">,</span> <span class="n">speed_GPS</span><span class="p">,</span><span class="n">speed_gyroscope</span><span class="p">,</span><span class="n">speed_magnetic</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    :Description: Write the result in file and in loogbook</span>
+
+<span class="sd">    :param float estimate_kmps: estimate speed of ISS</span>
+<span class="sd">    :param float speed_image: estimate speed of ISS with picture</span>
+<span class="sd">    :param float speed_GPS: estimate speed of ISS with GPS</span>
+<span class="sd">    :param float speed_gyroscope: estimate speed of ISS with gyroscope</span>
+<span class="sd">    :param float speed_magnetic: estimate speed of ISS with magnetic field</span>
+<span class="sd">    </span>
+<span class="sd">    &quot;&quot;&quot;</span>    
+    
+    <span class="c1"># Format the estimate_kmps to have a precision</span>
+    <span class="c1"># of 5 significant figures</span>
+    <span class="n">estimate_kmps_formatted</span> <span class="o">=</span> <span class="s2">&quot;</span><span class="si">{:.4f}</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">estimate_kmps</span><span class="p">)</span>
+
+    <span class="c1"># Create a string to write to the file</span>
+    <span class="n">output_string</span> <span class="o">=</span> <span class="n">estimate_kmps_formatted</span>
+    <span class="n">f</span> <span class="o">=</span> <span class="nb">open</span><span class="p">(</span><span class="n">base_folder</span> <span class="o">/</span><span class="s1">&#39;result.txt&#39;</span><span class="p">,</span> <span class="s1">&#39;wt&#39;</span><span class="p">,</span><span class="n">encoding</span><span class="o">=</span><span class="s2">&quot;utf-8&quot;</span><span class="p">)</span>
+    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">output_string</span><span class="p">)</span>
+    <span class="n">f</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Result:</span><span class="si">{</span><span class="n">output_string</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+    <span class="c1">#log all results</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;&quot;</span><span class="p">)</span>    
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;*******************************************&quot;</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;&quot;</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Speed mean:</span><span class="si">{</span><span class="n">estimate_kmps</span><span class="si">}</span><span class="s2"> Km/s&quot;</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;&quot;</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;iss_elevation=</span><span class="si">{</span><span class="n">mathlib</span><span class="o">.</span><span class="n">iss_elevation</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;circle_iss=</span><span class="si">{</span><span class="n">mathlib</span><span class="o">.</span><span class="n">circle_iss</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;rayon_iss=</span><span class="si">{</span><span class="n">mathlib</span><span class="o">.</span><span class="n">rayon_iss</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;iss_speed_correction_earth_rotation=</span><span class="si">{</span><span class="n">mathlib</span><span class="o">.</span><span class="n">iss_speed_correction_earth_rotation</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;&quot;</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Speed Img: </span><span class="si">{</span><span class="n">speed_image</span><span class="si">}</span><span class="s2"> Km/s&quot;</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Speed GPS: </span><span class="si">{</span><span class="n">speed_GPS</span><span class="si">}</span><span class="s2"> Km/s&quot;</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Speed Gyroscope: </span><span class="si">{</span><span class="n">speed_gyroscope</span><span class="si">}</span><span class="s2"> Km/s&quot;</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Speed magnetic: </span><span class="si">{</span><span class="n">speed_magnetic</span><span class="si">}</span><span class="s2"> Km/s&quot;</span><span class="p">)</span>
+    
+    <span class="c1">#create file with brut result</span>
+    <span class="n">f</span> <span class="o">=</span> <span class="nb">open</span><span class="p">(</span><span class="n">base_folder</span> <span class="o">/</span><span class="s1">&#39;resultDetail.txt&#39;</span><span class="p">,</span> <span class="s1">&#39;at&#39;</span><span class="p">,</span><span class="n">encoding</span><span class="o">=</span><span class="s2">&quot;utf-8&quot;</span><span class="p">)</span>
+    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">output_string</span><span class="p">)</span>
+    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">)</span>    
+    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">&quot;*******************************************</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="n">t</span><span class="o">=</span><span class="s2">&quot;Speed mean:</span><span class="si">{:.4f}</span><span class="s2"> Km/s </span><span class="se">\n</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">estimate_kmps</span><span class="p">)</span>
+    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>    
+    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="n">t</span><span class="o">=</span><span class="s2">&quot;Speed Img:</span><span class="si">{:.4f}</span><span class="s2"> Km/s</span><span class="se">\n</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">speed_image</span><span class="p">)</span>
+    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
+    <span class="n">t</span><span class="o">=</span><span class="s2">&quot;Speed GPS:</span><span class="si">{:.4f}</span><span class="s2"> Km/s</span><span class="se">\n</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">speed_GPS</span><span class="p">)</span>
+    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
+    <span class="n">t</span><span class="o">=</span><span class="s2">&quot;Speed Gyroscope:</span><span class="si">{:.4f}</span><span class="s2"> Km/s</span><span class="se">\n</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">speed_gyroscope</span><span class="p">)</span>
+    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
+    <span class="n">t</span><span class="o">=</span><span class="s2">&quot;Speed magnetic:</span><span class="si">{:.4f}</span><span class="s2"> Km/s</span><span class="se">\n</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">speed_magnetic</span><span class="p">)</span>
+    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>     
+    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="n">t</span><span class="o">=</span><span class="s2">&quot;iss_elevation:</span><span class="si">{:.4f}</span><span class="s2"> m</span><span class="se">\n</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">mathlib</span><span class="o">.</span><span class="n">iss_elevation</span><span class="p">)</span>
+    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>    
+    <span class="n">t</span><span class="o">=</span><span class="s2">&quot;circle_iss:</span><span class="si">{:.4f}</span><span class="s2"> m</span><span class="se">\n</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">mathlib</span><span class="o">.</span><span class="n">circle_iss</span><span class="p">)</span>
+    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>    
+    <span class="n">t</span><span class="o">=</span><span class="s2">&quot;rayon_iss:</span><span class="si">{:.4f}</span><span class="s2"> m</span><span class="se">\n</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">mathlib</span><span class="o">.</span><span class="n">rayon_iss</span><span class="p">)</span>
+    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>    
+    <span class="n">t</span><span class="o">=</span><span class="s2">&quot;iss_t_revolution:</span><span class="si">{:.4f}</span><span class="s2"> s</span><span class="se">\n</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">mathlib</span><span class="o">.</span><span class="n">iss_t_revolution</span><span class="p">)</span>
+    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">t</span><span class="p">)</span> 
+    <span class="n">t</span><span class="o">=</span><span class="s2">&quot;theorical speed:</span><span class="si">{:.4f}</span><span class="s2"> Km/s</span><span class="se">\n</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">format</span><span class="p">((</span><span class="n">mathlib</span><span class="o">.</span><span class="n">circle_iss</span><span class="o">/</span><span class="n">mathlib</span><span class="o">.</span><span class="n">iss_t_revolution</span><span class="p">)</span><span class="o">/</span><span class="mf">1000.</span><span class="p">)</span>
+    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
+    <span class="n">t</span><span class="o">=</span><span class="s2">&quot;iss_speed_correction_earth_rotation:</span><span class="si">{:.4f}</span><span class="s2"> Km/s</span><span class="se">\n</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">mathlib</span><span class="o">.</span><span class="n">iss_speed_correction_earth_rotation</span><span class="p">)</span>
+    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>    
+   
+    <span class="n">f</span><span class="o">.</span><span class="n">close</span><span class="p">()</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Copyright 2025/2026, NewSchool College.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
