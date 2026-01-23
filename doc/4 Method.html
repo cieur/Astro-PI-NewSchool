@@ -51,7 +51,7 @@
 <li class="toctree-l2"><a class="reference internal" href="#analyse-specific-points-in-the-photos">4.1. Analyse specific points in the photos</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#calculate-the-range-travelled-using-gnns-gps-coordinates">4.2. Calculate the range travelled using GNNS (GPS) coordinates.</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#principle-of-analysis-of-the-gyroscope-or-magnetometer">4.3. Principle of analysis of the Gyroscope or Magnetometer</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#corrections-of-altitude-and-longitude">4.4. Corrections of altitude and longitude</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#corrections-of-elevation-and-longitude">4.4. Corrections of ele and longitude</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="Module.html">5. Module Structure</a></li>
@@ -95,7 +95,7 @@
 </dl>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>Corrections including the altitude of the ISS and the Earth’s rotation speed are included in the results.</p>
+<p>Corrections including the elevation of the ISS and the Earth’s rotation speed are included in the results.</p>
 </div>
 <section id="analyse-specific-points-in-the-photos">
 <h2><span class="section-number">4.1. </span>Analyse specific points in the photos<a class="headerlink" href="#analyse-specific-points-in-the-photos" title="Link to this heading"></a></h2>
@@ -185,7 +185,7 @@
 </div>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>A correction is made to the GSD based on the altitude of the ISS.</p>
+<p>A correction is made to the GSD based on the elevation of the ISS.</p>
 </div>
 <p>The code used is:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">calculate_speed</span><span class="p">(</span><span class="n">image_1</span><span class="p">,</span><span class="n">image_2</span><span class="p">):</span>
@@ -300,12 +300,12 @@ The speed is calculated by dividing the distance between the two points by the m
 </figure>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>A correction is made to found the sinusoid based on the altitude of the ISS.</p>
+<p>A correction is made to found the sinusoid based on the elevation of the ISS.</p>
 </div>
 </section>
-<section id="corrections-of-altitude-and-longitude">
-<h2><span class="section-number">4.4. </span>Corrections of altitude and longitude<a class="headerlink" href="#corrections-of-altitude-and-longitude" title="Link to this heading"></a></h2>
-<p>Speed ​​corrections must be applied based on the altitude and latitude of the ISS.</p>
+<section id="corrections-of-elevation-and-longitude">
+<h2><span class="section-number">4.4. </span>Corrections of elevation and longitude<a class="headerlink" href="#corrections-of-elevation-and-longitude" title="Link to this heading"></a></h2>
+<p>Speed ​​corrections must be applied based on the elevation and latitude of the ISS.</p>
 <p>To do this, the ISS’s elevation (distance from the Earth’s surface) is determined.
 The circumference of the circle traveled by the ISS is then deduced, along with its orbital period.
 The Earth’s rotational speed is also determined based on the ISS’s latitude.</p>
@@ -358,4 +358,5 @@ The Earth’s rotational speed is also determined based on the ISS’s latitude.
   </script> 
 
 </body>
+
 </html>
