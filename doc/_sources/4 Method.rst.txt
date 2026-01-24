@@ -12,7 +12,7 @@ The project uses 4 methods to determine the speed of the ISS:
 
   -- By measuring the variation of the magnetic flux of the sensor on the Sens-HAT.
 
-..  note:: Corrections including the altitude of the ISS and the Earth's rotation speed are included in the results.
+..  note:: Corrections including the elevation of the ISS and the Earth's rotation speed are included in the results.
 
 Analyse specific points in the photos
 -------------------------------------
@@ -106,7 +106,7 @@ The code is::
         current_speed = range / abs(time_delta)
         return current_speed
 		
-..  note:: A correction is made to the GSD based on the altitude of the ISS.
+..  note:: A correction is made to the GSD based on the elevation of the ISS.
 
 The code used is::
 
@@ -219,12 +219,12 @@ The code used is::
 
 .. figure:: RegressionSinusMix.png
 
-..  note:: A correction is made to found the sinusoid based on the altitude of the ISS.
+..  note:: A correction is made to found the sinusoid based on the elevation of the ISS.
 
-Corrections of altitude and longitude
+Corrections of elevation and longitude
 ------------------------------------------------------
 
-Speed ​​corrections must be applied based on the altitude and latitude of the ISS.
+Speed ​​corrections must be applied based on the elevation and latitude of the ISS.
 
 To do this, the ISS's elevation (distance from the Earth's surface) is determined.
 The circumference of the circle traveled by the ISS is then deduced, along with its orbital period.
