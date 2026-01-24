@@ -16,6 +16,9 @@ The program is divided into several modules in order to separate the functions (
    * - **main.py** 
      - main module for astropi program
 
+   * - **mainFct.py** 
+     - main function
+
    * - **mathlib.py** 
      - mathematical library
    
